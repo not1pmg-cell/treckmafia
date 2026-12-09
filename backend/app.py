@@ -13,6 +13,78 @@ DB = Path(os.environ.get('TRECK_DB', str(ROOT / 'data/treck.sqlite3')))
 TOKEN = os.environ.get('BOT_TOKEN', '')
 ADMINS = {int(x.strip()) for x in os.environ.get('ADMIN_IDS','').split(',') if x.strip().isdigit()}
 PREFIX = '/treck-webapp'
+
+# The original bot DB remains authoritative; never run web schema migrations on it.
+BOT_DB = os.environ.get('MAFIA_DB_PATH', '').strip()
+PROTECTION_FIELDS = {'himoya':'shield','hujjat':'docs','qotildan_himoya':'helmet','osishdan_himoya':'vote','miltiq':'gun','doridan_himoya':'pill','maska':'mask','slip_himoya':'slip','geroy_himoya':'hero_def'}
+PROTECTION_LABELS = {'himoya':'🛡 Himoya','hujjat':'📁 Hujjat','qotildan_himoya':'⛑ Qotildan himoya','osishdan_himoya':'⚖ Ovozdan himoya','miltiq':'Miltiq','doridan_himoya':'💊 Doridan himoya','maska':'🎭 Maska','slip_himoya':'🪤 Slip','geroy_himoya':'Geroy himoyasi'}
+
+@contextmanager
+def bot_db():
+    path = Path(BOT_DB).resolve(strict=True)
+    con = sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=5)
+    con.row_factory = sqlite3.Row
+    try:
+        con.execute('PRAGMA query_only=ON')
+        yield con
+    finally:
+        con.close()
+
+def bot_account(uid):
+    with bot_db() as c:
+        row=c.execute('SELECT * FROM users WHERE user_id=?',(uid,)).fetchone()
+        if row is None: raise ApiError(409,'open_bot_start_first')
+        account=dict(row)
+        if account.get('banned'): raise ApiError(403,'banned')
+        admin=c.execute('SELECT 1 FROM admins WHERE user_id=?',(uid,)).fetchone() is not None
+        if uid not in ADMINS and not admin:
+            setting=c.execute("SELECT v FROM bot_settings WHERE k='maintenance'").fetchone()
+            if setting and setting[0]=='1': raise ApiError(503,'maintenance')
+        return account,admin
+
+def json_obj(value,default):
+    try:
+        data=json.loads(value or '')
+        return data if isinstance(data,type(default)) else default
+    except (ValueError,TypeError):
+        return default
+
+def shared_profile(c,r):
+    result=profile(c,r)
+    if not BOT_DB: return result
+    row,staff=bot_account(r['id'])
+    games=int(row.get('total_games') or 0); wins=int(row.get('wins') or 0)
+    result['user'].update(full_name=row.get('full_name') or r['full_name'],username=row.get('username') or '')
+    p=result['profile']
+    p.update(dollar=int(row.get('dollar') or 0),diamond=int(row.get('olmos') or 0),games_count=games,wins=wins,losses=max(0,games-wins))
+    owned=json_obj(row.get('protections'),{}); toggles=json_obj(row.get('toggles'),{})
+    p.update({k:int(owned.get(v,0)) for k,v in PROTECTION_FIELDS.items()})
+    result['protections']=[{'field':k,'label':PROTECTION_LABELS[k],'on':bool(toggles.get(v,True))} for k,v in PROTECTION_FIELDS.items() if v!='gun']
+    result['has_geroy']=bool(row.get('has_hero'))
+    result['vip']['active']=bool(row.get('is_vip'))
+    result['is_admin']=result['is_support_admin']=bool(staff or r['id'] in ADMINS)
+    result['global_stats']['total_users']=shared_count()
+    result['data_source']='existing_mafia_bot'
+    return result
+
+def shared_count():
+    with bot_db() as c: return c.execute('SELECT COUNT(*) FROM users').fetchone()[0]
+
+def shared_leaderboard(uid,category):
+    fields={'wins':'wins','games_count':'total_games'}
+    if category not in fields: raise ApiError(400,'invalid_category')
+    field=fields[category]
+    with bot_db() as c:
+        rows=c.execute(f'SELECT user_id,full_name,{field} AS value FROM users WHERE COALESCE(banned,0)=0 ORDER BY {field} DESC,user_id ASC LIMIT 50').fetchall()
+        return ok(leaderboard=[{'rank':i,'user_id':r['user_id'],'full_name':r['full_name'] or 'Player',category:r['value'] or 0,'is_me':r['user_id']==uid} for i,r in enumerate(rows,1)])
+
+def shared_hero(uid):
+    r,_=bot_account(uid)
+    if not r.get('has_hero'):
+        return ok(has_geroy=False,diamond_price=90,stars_price=None)
+    level=int(r.get('hero_lvl') or 1)
+    return ok(has_geroy=True,geroy={'name':r.get('hero_name') or 'Master','level':level,'patron':r.get('hero_charge',10),'himoya':r.get('hero_hp',30),'max_himoya':r.get('hero_max_hp',80),'ball':r.get('hero_pts',0),'next_level_ball':(level+1)*1000,'reload_price':1300,'shield_price':1200})
+
 app = FastAPI(title='TRECK MAFIYA', docs_url=None, redoc_url=None, openapi_url=None)
 
 class ApiError(Exception):
@@ -35,6 +107,10 @@ def db():
 
 @app.on_event('startup')
 def initialize():
+    if BOT_DB:
+        if DB.resolve() == Path(BOT_DB).resolve(): raise RuntimeError('Web support DB must be separate from original bot DB')
+        with bot_db() as c:
+            c.execute('SELECT user_id,dollar,olmos,wins,total_games,protections,toggles FROM users LIMIT 1')
     with db() as c:
         c.execute('PRAGMA journal_mode=WAL')
         c.executescript((ROOT/'backend/schema.sql').read_text())
@@ -83,7 +159,8 @@ def profile(c,r):
 @app.get('/healthz')
 def health():
     with db() as c: c.execute('SELECT 1 FROM users LIMIT 1')
-    return {'status':'ok','database':'sqlite','telegram_configured':bool(TOKEN)}
+    if BOT_DB: shared_count()
+    return {'status':'ok','database':'sqlite','telegram_configured':bool(TOKEN),'bot_db_linked':bool(BOT_DB)}
 
 @app.get(PREFIX+'/api/version')
 def version(): return {'version':'treck-core-1'}
@@ -98,6 +175,9 @@ async def route_api(route:str,request:Request):
     if not isinstance(p,dict): raise ApiError(400,'invalid_json')
     u=authenticate(p.get('initData') or request.headers.get('X-Telegram-Init-Data',''))
     uid=u['id']; admin=uid in ADMINS
+    if BOT_DB:
+        _,staff=bot_account(uid)
+        admin=admin or staff
     if route.startswith('admin') and not admin: raise ApiError(403,'forbidden')
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
@@ -105,16 +185,17 @@ async def route_api(route:str,request:Request):
         now=stamp()
         c.execute('INSERT INTO users(id,full_name,username,created_at,last_seen) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET full_name=excluded.full_name,username=excluded.username,last_seen=excluded.last_seen',(uid,name,clean(u.get('username'),64),now,now))
         r=get_user(c,uid)
-        if route=='profile': return profile(c,r)
+        if route=='profile': return shared_profile(c,r)
+        if route=='geroy_status' and BOT_DB: return shared_hero(uid)
         if route=='set_lang':
             # Only Uzbek labels extracted from the HTML are available.
             if p.get('lang')!='uz': raise ApiError(400,'language_not_available')
             return ok(lang='uz',ui=UI)
-        if route=='global_overview': return ok(total_players=count(c),online=c.execute("SELECT COUNT(*) FROM users WHERE last_seen>=datetime('now','-5 minutes')").fetchone()[0],live_games=0,total_games=0,players_today=c.execute("SELECT COUNT(*) FROM users WHERE created_at>=date('now')").fetchone()[0],games_today=0,activity=[],recent=[])
+        if route=='global_overview': return ok(total_players=shared_count() if BOT_DB else count(c),online=c.execute("SELECT COUNT(*) FROM users WHERE last_seen>=datetime('now','-5 minutes')").fetchone()[0],live_games=0,total_games=0,players_today=c.execute("SELECT COUNT(*) FROM users WHERE created_at>=date('now')").fetchone()[0],games_today=0,activity=[],recent=[])
         if route=='tournament': return ok(info={'active':False,'title':'Turnirlar'},history=[],next_up=[],personal=None)
         if route=='holiday': return ok(active=[],upcoming=[])
         if route=='achievements': return ok(has_data=False,achievements=[],unlocked=0,total_ach=0)
-        if route=='leaderboard': return ok(leaderboard=[])
+        if route=='leaderboard': return shared_leaderboard(uid,p.get('category','wins')) if BOT_DB else ok(leaderboard=[])
         if route=='history': return ok(history=[])
         if route=='my_groups': return ok(groups=[])
         if route=='support_unread': return ok(unread=c.execute('SELECT COUNT(*) FROM support WHERE customer_id=? AND from_admin=1 AND is_read=0',(uid,)).fetchone()[0])
@@ -139,7 +220,7 @@ async def route_api(route:str,request:Request):
         if route=='admin_support_delete_conversation':
             dest=target(c,p);c.execute('DELETE FROM support WHERE customer_id=?',(dest['id'],));return ok()
         if route=='admin_stats':
-            n=count(c); active={k:c.execute('SELECT COUNT(*) FROM users WHERE last_seen>=datetime(\'now\',?)',(f'-{days} days',)).fetchone()[0] for k,days in [('dau',1),('wau',7),('mau',30)]}
+            n=shared_count() if BOT_DB else count(c); active={k:c.execute('SELECT COUNT(*) FROM users WHERE last_seen>=datetime(\'now\',?)',(f'-{days} days',)).fetchone()[0] for k,days in [('dau',1),('wau',7),('mau',30)]}
             new={f'new_activated_{k}':c.execute('SELECT COUNT(*) FROM users WHERE created_at>=datetime(\'now\',?)',(f'-{days} days',)).fetchone()[0] for k,days in [('today',1),('week',7),('month',30)]}
             return ok(stats={'activated_users':n,'total_users':n,**active,**{k+'_activated':v for k,v in active.items()},**new,'total_groups_active':0,'total_groups':0,'active_games':0,'total_games':0,'vip_count':0,'total_dollar':0,'total_diamond':0,'retention_d1': '—','retention_d7':'—','retention_d1_activated':'—','retention_d7_activated':'—'})
         raise ApiError(501,'feature_not_implemented')
