@@ -65,6 +65,11 @@ def shared_profile(c,r):
     result['is_admin']=result['is_support_admin']=bool(staff or r['id'] in ADMINS)
     result['global_stats']['total_users']=shared_count()
     result['data_source']='existing_mafia_bot'
+    result['roles']=json.loads((ROOT/'backend/roles.json').read_text())
+    with bot_db() as legacy:
+        result['para']=partner_info(legacy,row)
+        result['exchange_rates']={'sell':legacy_setting(legacy,'rate_o2d',1000),'buy':legacy_setting(legacy,'rate_d2o',1500)}
+    
     return result
 
 def shared_count():
@@ -84,6 +89,55 @@ def shared_hero(uid):
         return ok(has_geroy=False,diamond_price=90,stars_price=None)
     level=int(r.get('hero_lvl') or 1)
     return ok(has_geroy=True,geroy={'name':r.get('hero_name') or 'Master','level':level,'patron':r.get('hero_charge',10),'himoya':r.get('hero_hp',30),'max_himoya':r.get('hero_max_hp',80),'ball':r.get('hero_pts',0),'next_level_ball':(level+1)*1000,'reload_price':1300,'shield_price':1200})
+
+
+def legacy_setting(c,key,default):
+    row=c.execute('SELECT v FROM bot_settings WHERE k=?',(key,)).fetchone()
+    try: return int(row[0]) if row else default
+    except (ValueError,TypeError): return default
+
+def partner_info(c,row):
+    pid=row.get('partner_id')
+    if not pid: return None
+    p=c.execute('SELECT user_id,full_name,username FROM users WHERE user_id=?',(pid,)).fetchone()
+    return dict(p) if p else None
+
+def legacy_read(route,uid,p,web):
+    row,_=bot_account(uid)
+    with bot_db() as c:
+        if route=='premium_groups_top':
+            sql="SELECT chat_id,title,bank_olmos AS balance,invite_link FROM group_settings WHERE bank_olmos>0 AND invite_link LIKE 'https://t.me/%'"
+            params=[]
+            if p.get('lang') in ('uz','ru','en'): sql+=' AND lang=?';params.append(p['lang'])
+            rows=c.execute(sql+' ORDER BY bank_olmos DESC LIMIT 5',params).fetchall()
+            groups=[]
+            import re
+            for g in rows:
+                d=dict(g)
+                if not re.fullmatch(r'https://t\.me/[A-Za-z0-9_+/=-]+',d['invite_link'] or ''): d['invite_link']=''
+                groups.append(d)
+            return ok(groups=groups)
+        if route=='global_overview':
+            totals=c.execute('SELECT COUNT(*) n,COALESCE(SUM(total_games),0) played FROM users').fetchone()
+            days=c.execute('SELECT log_date,COUNT(*) n FROM score_logs GROUP BY log_date ORDER BY log_date DESC LIMIT 14').fetchall()
+            top=shared_leaderboard(uid,'wins')['leaderboard'][:10]
+            rank=c.execute('SELECT COUNT(*)+1 FROM users WHERE COALESCE(banned,0)=0 AND wins>?',(row.get('wins',0),)).fetchone()[0]
+            return ok(total_players=totals['n'],player_game_entries=totals['played'],total_games=legacy_setting(c,'games_total',0),live_games=0,online=web.execute("SELECT COUNT(*) FROM users WHERE last_seen>=datetime('now','-5 minutes')").fetchone()[0],players_today=c.execute("SELECT COUNT(*) FROM users WHERE joined=date('now')").fetchone()[0],games_today=0,activity=[{'date':x['log_date'],'n':x['n']} for x in reversed(days)],recent=[],top=top,me={'rank':rank,'wins':row.get('wins',0),'games_count':row.get('total_games',0)},live_games_available=False)
+        if route=='achievements':
+            games=row.get('total_games',0) or 0;wins=row.get('wins',0) or 0
+            tasks=[('🎮','Birinchi o‘yin',games,1),('🏆','Birinchi g‘alaba',wins,1),('🎭','10 ta o‘yin',games,10),('⭐','10 ta g‘alaba',wins,10),('🏅','100 ta o‘yin',games,100)]
+            result=[dict(icon=i,name=n,cur=v,goal=g,pct=min(100,int(v*100/g)),unlocked=v>=g) for i,n,v,g in tasks]
+            return ok(has_data=games>0,achievements=result,unlocked=sum(x['unlocked'] for x in result),total_ach=len(result),rivals=[])
+        if route=='history':
+            import re
+            result=[]
+            for item in json_obj(row.get('transactions'),[]):
+                if not isinstance(item,str): continue
+                m=re.search(r'([+-])\s*([\d,]+)\s*(💎|💵|\$)',item)
+                if not m: continue
+                result.append(dict(direction='in' if m[1]=='+' else 'out',amount=int(m[2].replace(',','')),type='diamond' if m[3]=='💎' else 'dollar',counterparty='Mafia bot',caption=item[:300],date=''))
+            return ok(history=result)
+    return None
 
 app = FastAPI(title='TRECK MAFIYA', docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -163,7 +217,7 @@ def health():
     return {'status':'ok','database':'sqlite','telegram_configured':bool(TOKEN),'bot_db_linked':bool(BOT_DB)}
 
 @app.get(PREFIX+'/api/version')
-def version(): return {'version':'treck-core-1'}
+def version(): return {'version':'treck-core-2'}
 
 @app.post(PREFIX+'/api/{route:path}')
 async def route_api(route:str,request:Request):
@@ -186,6 +240,8 @@ async def route_api(route:str,request:Request):
         c.execute('INSERT INTO users(id,full_name,username,created_at,last_seen) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET full_name=excluded.full_name,username=excluded.username,last_seen=excluded.last_seen',(uid,name,clean(u.get('username'),64),now,now))
         r=get_user(c,uid)
         if route=='profile': return shared_profile(c,r)
+        if BOT_DB and route in ('premium_groups_top','global_overview','achievements','history'):
+            return legacy_read(route,uid,p,c)
         if route=='geroy_status' and BOT_DB: return shared_hero(uid)
         if route=='set_lang':
             # Only Uzbek labels extracted from the HTML are available.
