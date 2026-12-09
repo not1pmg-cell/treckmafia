@@ -240,6 +240,8 @@ async def route_api(route:str,request:Request):
         c.execute('INSERT INTO users(id,full_name,username,created_at,last_seen) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET full_name=excluded.full_name,username=excluded.username,last_seen=excluded.last_seen',(uid,name,clean(u.get('username'),64),now,now))
         r=get_user(c,uid)
         if route=='profile': return shared_profile(c,r)
+        if route=='catalog_status':
+            return ok(configured=False,items=[],reason='verified_inventory_not_connected')
         if route in ('free_ttt_state','free_ttt_new','free_ttt_move'):
             from .free_games import handle
             result=handle(c,uid,route,p)
