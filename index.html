@@ -1,0 +1,2133 @@
+<!DOCTYPE html><html lang="uz"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title data-i18n="webapp_title">TRECK MAFIYA — Shaxsiy kabinet</title>
+    <link rel="icon" type="image/png" href="images/treck-logo.png">
+    <meta name="theme-color" content="#1a0929">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/treck-brand.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@500;600;700&amp;family=Share+Tech+Mono&amp;display=swap">
+    <script src="js/telegram-web-app.js"></script>
+    <script src="js/lottie.min.js"></script>
+</head>
+<body>
+    <div class="bg-field">
+        <div class="vignette"></div>
+    </div>
+
+    <div class="shell">
+        <!-- Sidebar navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="treck-brand"><img src="images/treck-logo.png" alt="TRECK MAFIYA logo"><strong>TRECK MAFIYA</strong></div>
+            <div class="sidebar-user">
+                <img id="sidebar-user-avatar" src="images/username.png" alt="Avatar">
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" id="sidebar-user-name" data-i18n="webapp_loading">Yuklanmoqda...</span>
+                    <span class="sidebar-user-username" id="sidebar-user-username">@username</span>
+                </div>
+            </div>
+
+            <nav class="nav-list" id="nav-list">
+                <button class="nav-item active" data-target="overview"><i class="fa-solid fa-house"></i><span data-i18n="webapp_nav_overview">Bosh sahifa</span></button>
+                <button class="nav-item" data-target="leaderboard"><i class="fa-solid fa-ranking-star"></i><span data-i18n="webapp_nav_leaderboard">Reyting</span></button>
+                <button class="nav-item" data-target="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-i18n="webapp_nav_history">O'tkazmalar tarixi</span></button>
+                <button class="nav-item" data-target="inventory"><i class="fa-solid fa-briefcase"></i><span data-i18n="webapp_nav_inventory">Inventar</span></button>
+                <button class="nav-item" data-target="protections"><i class="fa-solid fa-shield-halved"></i><span data-i18n="webapp_nav_protections">Himoyalar</span></button>
+                <button class="nav-item" data-target="geroy"><i class="fa-solid fa-user-shield"></i><span data-i18n="webapp_nav_geroy">Geroy</span></button>
+                <button class="nav-item" data-target="nft-market"><i class="fa-solid fa-gift"></i><span data-i18n="nft_nav_label">NFT Market</span></button>
+                <button class="nav-item" data-target="games"><i class="fa-solid fa-dice"></i><span data-i18n="games_nav_label">O'yinlar</span></button>
+                <button class="nav-item" data-target="galaxy"><i class="fa-solid fa-wand-magic-sparkles"></i><span data-i18n="galaxy_nav_label">Sevgi galaktikasi</span></button>
+                <button class="nav-item" id="nav-tournament" data-target="tournament"><i class="fa-solid fa-bullhorn"></i><span data-i18n="webapp_nav_tournament">Reklama</span></button>
+                <button class="nav-item" data-target="holiday"><i class="fa-solid fa-gifts"></i><span data-i18n="webapp_nav_holiday">Bayram</span></button>
+                <button class="nav-item" data-target="para"><i class="fa-solid fa-heart"></i><span data-i18n="webapp_nav_para">Mening Param</span></button>
+                <button class="nav-item" data-target="support"><i class="fa-solid fa-headset"></i><span data-i18n="webapp_nav_support">Yordam</span><span class="admin-support-badge" id="nav-support-badge" style="display:none;">0</span></button>
+                <button class="nav-item" id="nav-tm-tournament" data-target="tm-tournament" style="display:none;"><i class="fa-solid fa-trophy"></i><span data-i18n="webapp_nav_tm_tournament">Turnament</span></button>
+                <button class="nav-item" id="nav-groups" data-target="groups" style="display:none;"><i class="fa-solid fa-users-gear"></i><span data-i18n="webapp_nav_groups">Guruh sozlamalari</span></button>
+                <button class="nav-item" id="nav-admin-tournament" data-target="admin" data-admin-subtab="tournament" style="display:none;"><i class="fa-solid fa-trophy"></i><span data-i18n="webapp_nav_tm_tournament">Turnament</span></button>
+                <button class="nav-item" id="nav-admin" data-target="admin" style="display:none;"><i class="fa-solid fa-user-shield"></i><span data-i18n="webapp_nav_admin">Admin panel</span></button>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="vip-pill" id="sidebar-vip">
+                    <i class="fa-solid fa-gem"></i>
+                    <span id="sidebar-vip-text">VIP yo'q</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Floating support button -->
+        <button class="support-fab" id="support-fab-btn" data-target="support" title="Yordam" data-i18n-title="webapp_nav_support">
+            <i class="fa-solid fa-headset"></i>
+            <span class="support-fab-badge" id="support-fab-badge" style="display:none;">0</span>
+        </button>
+
+        <!-- Mobile bottom tab bar -->
+        <nav class="tabbar" id="tabbar">
+            <button class="tab-item active" data-target="overview"><i class="fa-solid fa-house"></i><span class="tab-label" data-i18n="tab_overview">Asosiy</span></button>
+            <button class="tab-item" data-target="roles"><i class="fa-solid fa-masks-theater"></i><span class="tab-label" data-i18n="tab_roles">Rollar</span></button>
+            <button class="tab-item" data-target="shop"><i class="fa-solid fa-store"></i><span class="tab-label" data-i18n="tab_shop">Do'kon</span></button>
+            <button class="tab-item" data-target="transfer"><i class="fa-solid fa-right-left"></i><span class="tab-label" data-i18n="tab_transfer">O'tkazma</span></button>
+            <button class="tab-item" id="menu-toggle-btn"><i class="fa-solid fa-bars"></i><span class="tab-label" data-i18n="tab_menu">Menyu</span></button>
+        </nav>
+
+        <!-- Mobile sidebar backdrop -->
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Main content -->
+        <main class="content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-user">
+                    <div class="avatar-ring" id="avatar-ring">
+                        <img id="user-avatar" src="images/username.png" alt="Avatar">
+                    </div>
+                    <div class="topbar-user-info">
+                        <h1 id="user-name" data-i18n="webapp_loading">Yuklanmoqda...</h1>
+                        <div class="topbar-meta">
+                            <span id="user-username">@username</span>
+                        </div>
+                        <div class="topbar-badges">
+                            <span class="rank-chip" id="rank-badge"><i class="fa-solid fa-star"></i> Gamer</span>
+                            <span class="vip-luxury-badge" id="vip-luxury-badge" style="display:none;"><i class="fa-solid fa-crown"></i> VIP</span>
+                            <span class="vip-luxury-badge" id="tm-topbar-badge" style="display:none;"><i class="fa-solid fa-trophy"></i> <span data-i18n="tm_topbar_badge">Turnir menejeri</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="topbar-balances">
+                    <div class="balance-pill gold">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <span id="bal-dollars">0</span>
+                    </div>
+                    <div class="balance-pill cyan">
+                        <i class="fa-solid fa-gem"></i>
+                        <span id="bal-diamonds">0</span>
+                    </div>
+                    <div class="theme-switcher">
+                        <button class="theme-switcher-btn" id="theme-switcher-btn" title="Mavzu" data-i18n-title="theme_title">🎨</button>
+                    </div>
+                    <div class="lang-switcher">
+                        <button class="lang-switcher-btn" id="lang-switcher-btn">🌐</button>
+                        <div class="lang-switcher-menu" id="lang-switcher-menu"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===== OVERVIEW ===== -->
+            <section class="view active" id="view-overview">
+                <div id="home-auction-banner" hidden=""></div>
+                <div class="view-head">
+                    <h2 data-i18n="webapp_overview_title">Bosh sahifa</h2>
+                    <p data-i18n="webapp_overview_sub">Profilingiz haqida umumiy ko'rinish</p>
+                </div>
+
+                <!-- Tez bo'limlar (navigatsiya + wow) -->
+                <div class="home-quick" id="home-quick">
+                    <button class="hq galaxy" data-target="galaxy"><span class="hq-i">💫</span><span class="hq-t"><b data-i18n="galaxy_nav_label">Sevgi galaktikasi</b><small data-i18n="hq_galaxy_sub">Barcha juftlar osmoni</small></span></button>
+                    <button class="hq games" data-target="games"><span class="hq-i">🎲</span><span class="hq-t"><b data-i18n="games_nav_label">O'yinlar</b><small data-i18n="hq_games_sub">Shaxmat · tikish · mina</small></span></button>
+                    <button class="hq shop" data-target="shop"><span class="hq-i">🛍️</span><span class="hq-t"><b data-i18n="webapp_nav_shop">Do'kon</b><small data-i18n="hq_shop_sub">Rollar · himoya</small></span></button>
+                    <button class="hq geroy" data-target="geroy"><span class="hq-i">🛡️</span><span class="hq-t"><b data-i18n="webapp_nav_geroy">Geroy</b><small data-i18n="hq_geroy_sub">To'plam · savdo</small></span></button>
+                    <button class="hq nft" data-target="nft-market"><span class="hq-i">🎁</span><span class="hq-t"><b data-i18n="nft_nav_label">NFT Market</b><small data-i18n="hq_nft_sub">Sovg'a · kolleksiya</small></span></button>
+                    <button class="hq rating" data-target="leaderboard"><span class="hq-i">🏆</span><span class="hq-t"><b data-i18n="webapp_nav_leaderboard">Reyting</b><small data-i18n="hq_rating_sub">Eng kuchlilar</small></span></button>
+                </div>
+
+                <div class="tournament-carousel-wrap" id="home-tournament-carousel-wrap" style="display:none;">
+                    <div class="tournament-carousel" id="home-tournament-carousel"></div>
+                </div>
+
+                <button type="button" class="turnir-center-btn" id="ourbots-open-btn">
+                    <span class="turnir-center-icon">🤖</span>
+                    <span class="turnir-center-texts">
+                        <span class="turnir-center-title" data-i18n="ourbots_title">Bizning botlar</span>
+                        <span class="turnir-center-sub" data-i18n="ourbots_sub">Botlar va ownerlar</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="panel" style="margin-bottom:18px;">
+                    <div class="panel-head"><i class="fa-solid fa-gift"></i><h3 data-i18n="daily_claim_title">Kunlik mukofot</h3></div>
+                    <p class="daily-claim-sub" data-i18n="daily_claim_sub">Har kuni kirib, ketma-ket mukofot oling — 7-kunda eng katta bonus!</p>
+                    <div class="daily-claim-days" id="daily-claim-days"></div>
+                    <button class="sub-cta" id="daily-claim-btn" style="margin-top:14px; width:100%;" data-i18n="daily_claim_btn">Mukofotni olish</button>
+                </div>
+
+                <div class="panel" style="margin-bottom:18px;">
+                    <div class="panel-head"><i class="fa-solid fa-briefcase"></i><h3 data-i18n="webapp_owned_title">Nimalarga egasiz</h3></div>
+                    <div class="owned-grid" id="owned-summary-container"></div>
+                </div>
+
+                <div class="grid grid-4 stat-row">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-gamepad"></i></div>
+                        <div><span class="stat-val" id="stat-games">0</span><span class="stat-label" data-i18n="webapp_stat_games">Jami o'yinlar</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-trophy"></i></div>
+                        <div><span class="stat-val" id="stat-wins">0</span><span class="stat-label" data-i18n="webapp_stat_wins">G'alabalar</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fa-solid fa-skull"></i></div>
+                        <div><span class="stat-val" id="stat-losses">0</span><span class="stat-label" data-i18n="webapp_stat_losses">Mag'lubiyatlar</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon gold"><i class="fa-solid fa-percent"></i></div>
+                        <div><span class="stat-val" id="stat-winrate">0%</span><span class="stat-label" data-i18n="webapp_stat_winrate">G'alaba foizi</span></div>
+                    </div>
+                </div>
+
+                <button type="button" class="stats-card-share-btn" id="stats-card-share-btn">
+                    <span class="stats-card-share-icon">📊</span>
+                    <span class="stats-card-share-texts">
+                        <span class="stats-card-share-title" data-i18n="stats_card_title">Mening natijam</span>
+                        <span class="stats-card-share-sub" data-i18n="stats_card_sub">Chiroyli kartochka yasab, do'stlaringga ulash</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="xp-card">
+                    <div class="xp-labels">
+                        <span id="xp-level-title" data-i18n="webapp_stat_winrate">G'alaba foizi</span>
+                        <span id="xp-pct-val">0%</span>
+                    </div>
+                    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar-fill" style="width:0%;"></div></div>
+                </div>
+
+                <div class="xp-card">
+                    <div class="xp-labels">
+                        <span id="level-title-val">Level 1</span>
+                        <span id="level-xp-val">0/500 XP</span>
+                    </div>
+                    <div class="xp-bar-bg"><div class="xp-bar-fill" id="level-bar-fill" style="width:0%;"></div></div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="panel">
+                        <div class="panel-head"><i class="fa-solid fa-server"></i><h3 data-i18n="webapp_server_status">Server holati</h3></div>
+                        <div class="live-stat-list">
+                            <div class="live-stat"><span class="pulse-dot"></span><span data-i18n="webapp_active_games">Faol o'yinlar</span><b id="global-active-games">0</b></div>
+                            <div class="live-stat"><i class="fa-solid fa-users text-cyan"></i><span data-i18n="webapp_total_users">Foydalanuvchilar</span><b id="global-total-users">0</b></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><i class="fa-solid fa-bolt"></i><h3 data-i18n="webapp_vip_title">VIP maqom</h3></div>
+                        <div id="subs-container"></div>
+                        <div class="gift-vip-box">
+                            <label class="transfer-label" data-i18n="webapp_gift_vip_title">🎁 Do'stga VIP sovg'a qilish</label>
+                            <div class="seg-control" id="gift-vip-target-tabs">
+                                <button class="seg active" data-target-type="username" data-i18n="tab_username">@ Username</button>
+                                <button class="seg" data-target-type="id" data-i18n="tab_telegram_id">🆔 Telegram ID</button>
+                                <button class="seg" data-target-type="para" data-i18n="tab_param">💞 Param</button>
+                            </div>
+                            <input type="text" id="gift-vip-username" data-i18n-placeholder="placeholder_friend_username" placeholder="Do'stingizning @username">
+                            <input type="text" id="gift-vip-target-id" data-i18n-placeholder="placeholder_friend_id" placeholder="Do'stingizning Telegram ID raqami" inputmode="numeric" style="display:none;">
+                            <div id="gift-vip-target-preview" class="target-preview" style="display:none;"></div>
+                            <div class="seg-control" id="gift-vip-plan-tabs">
+                                <button class="seg active" data-days="7" data-i18n-days="7">7 kun</button>
+                                <button class="seg" data-days="14" data-i18n-days="14">14 kun</button>
+                                <button class="seg" data-days="30" data-i18n-days="30">30 kun</button>
+                            </div>
+                            <div class="sub-cta-row">
+                                <button class="sub-cta" id="gift-vip-diamond-btn">💎 8 orqali</button>
+                                <button class="sub-cta stars" id="gift-vip-stars-btn">⭐️ 50 orqali</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== GLOBAL HUB ===== -->
+            <section class="view" id="view-global">
+                <div class="gl-wrap">
+                    <!-- HERO -->
+                    <div class="gl-hero">
+                        <div class="gl-hero-grid"></div>
+                        <div class="gl-scan"></div>
+                        <div class="gl-hero-inner">
+                            <div class="gl-hero-ring">
+                                <svg viewBox="0 0 120 120" class="gl-ring-svg"><defs><linearGradient id="glGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"></stop><stop offset="1" stop-color="#22d3ee"></stop></linearGradient></defs><circle class="gl-ring-bg" cx="60" cy="60" r="52"></circle><circle class="gl-ring-fg" id="gl-ring-fg" cx="60" cy="60" r="52"></circle></svg>
+                                <img class="gl-hero-av" id="gl-hero-av" alt="">
+                                <span class="gl-hero-lvl" id="gl-hero-lvl">—</span>
+                            </div>
+                            <div class="gl-hero-txt">
+                                <span class="gl-badge"><span class="gl-badge-dot"></span> GLOBAL NETWORK</span>
+                                <h1 class="gl-hero-title" id="gl-hero-name">TRECK <span>MAFIYA</span></h1>
+                                <p class="gl-hero-sub" data-i18n="global_hero_sub">Butun dunyo bo'ylab jonli mafia jangi</p>
+                                <div class="gl-hero-me" id="gl-hero-me"></div>
+                            </div>
+                        </div>
+                        <div class="gl-rankbar" id="gl-rankbar" hidden="">
+                            <div class="gl-rankbar-lbl"><span id="gl-rank-cur">LVL 1</span><span id="gl-rank-nxt">LVL 2</span></div>
+                            <div class="gl-rankbar-track"><div class="gl-rankbar-fill" id="gl-rank-fill"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- WALLET STRIP -->
+                    <div class="gl-wallet" id="gl-wallet">
+                        <div class="gl-w-item"><span class="gl-w-ic">💰</span><span class="gl-w-v" id="gl-w-dollar">—</span></div>
+                        <div class="gl-w-item"><span class="gl-w-ic">💎</span><span class="gl-w-v" id="gl-w-diamond">—</span></div>
+                        <div class="gl-w-item gl-w-vip" id="gl-w-vip"><span class="gl-w-ic">👑</span><span class="gl-w-v" id="gl-w-viptxt">VIP</span></div>
+                    </div>
+
+                    <!-- DAILY BONUS -->
+                    <div class="gl-panel gl-daily" id="gl-daily">
+                        <div class="gl-daily-main">
+                            <div class="gl-daily-gift">🎁</div>
+                            <div class="gl-daily-tx">
+                                <div class="gl-daily-t" data-i18n="global_daily_title">Kunlik bonus</div>
+                                <div class="gl-daily-s" id="gl-daily-sub">—</div>
+                            </div>
+                            <button class="gl-daily-btn" id="gl-daily-btn" data-i18n="global_daily_claim">Olish</button>
+                        </div>
+                        <div class="gl-streak" id="gl-streak"></div>
+                    </div>
+
+                    <!-- KPI CARDS -->
+                    <p class="sec-eyebrow gl-eyebrow" data-i18n="global_eyebrow_stats">Tarmoq statistikasi</p>
+                    <div class="gl-stats" id="gl-stats">
+                        <div class="gl-stat" data-k="players"><div class="gl-stat-top"><span class="gl-stat-ic">👥</span><span class="gl-trend" id="gl-tr-players"></span></div><div class="gl-stat-v" id="gl-st-players" data-count="0">0</div><div class="gl-stat-l" data-i18n="global_stat_players">O'yinchilar</div><div class="gl-spark" id="gl-spark-players"></div></div>
+                        <div class="gl-stat" data-k="live"><div class="gl-stat-top"><span class="gl-stat-ic">🎮</span><span class="gl-trend live" id="gl-tr-live"><span class="gl-blink"></span>LIVE</span></div><div class="gl-stat-v" id="gl-st-live" data-count="0">0</div><div class="gl-stat-l" data-i18n="global_stat_live">Jonli o'yin</div></div>
+                        <div class="gl-stat" data-k="online"><div class="gl-stat-top"><span class="gl-stat-ic">🟢</span></div><div class="gl-stat-v" id="gl-st-online" data-count="0">0</div><div class="gl-stat-l" data-i18n="global_stat_online">Online</div></div>
+                        <div class="gl-stat" data-k="games"><div class="gl-stat-top"><span class="gl-stat-ic">📊</span><span class="gl-trend" id="gl-tr-games"></span></div><div class="gl-stat-v" id="gl-st-games" data-count="0">0</div><div class="gl-stat-l" data-i18n="global_stat_games">Jami o'yin</div><div class="gl-spark" id="gl-spark-games"></div></div>
+                    </div>
+
+                    <!-- CHARTS: activity + donut -->
+                    <div class="gl-cols">
+                        <div class="gl-panel gl-chart">
+                            <div class="gl-panel-head"><span class="gl-dot gl-dot-cyan"></span><h3 data-i18n="global_activity">Faollik (7 kun)</h3></div>
+                            <div class="gl-chart-box" id="gl-activity"></div>
+                        </div>
+                        <div class="gl-panel gl-donutp">
+                            <div class="gl-panel-head"><span class="gl-dot"></span><h3 data-i18n="global_modes">O'yin rejimlari</h3></div>
+                            <div class="gl-donut-wrap"><div class="gl-donut-box" id="gl-donut"></div><div class="gl-donut-legend" id="gl-donut-legend"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- WORLD MAP -->
+                    <div class="gl-panel gl-map">
+                        <div class="gl-panel-head"><span class="gl-dot gl-dot-cyan"></span><h3 data-i18n="global_map">Jonli xarita</h3><span class="gl-live-count" id="gl-map-count"></span></div>
+                        <div class="gl-map-box" id="gl-map"></div>
+                    </div>
+
+                    <!-- AI PANEL -->
+                    <div class="gl-panel gl-ai">
+                        <div class="gl-panel-head"><span class="gl-dot gl-dot-ai"></span><h3 data-i18n="global_ai">AI Tahlil Tizimi</h3><span class="gl-ai-status"><span class="gl-blink"></span>ONLINE</span></div>
+                        <div class="gl-ai-skill" id="gl-ai-skill"></div>
+                        <div class="gl-ai-top">
+                            <div class="gl-brain" id="gl-brain"></div>
+                            <div class="gl-ai-lines" id="gl-ai-lines"></div>
+                        </div>
+                        <div class="gl-term" id="gl-term"></div>
+                        <div class="gl-ai-coach-box" id="gl-ai-coach"></div>
+                    </div>
+
+                    <!-- RECENT ACTIVITY -->
+                    <div class="gl-panel gl-recent">
+                        <div class="gl-panel-head"><span class="gl-dot gl-dot-cyan"></span><h3 data-i18n="global_recent">So'nggi faoliyat</h3></div>
+                        <div class="gl-recent-body" id="gl-recent-body"><div class="gl-skel"></div></div>
+                    </div>
+
+                    <!-- LIVE + TOP -->
+                    <div class="gl-cols gl-cols-1">
+                        <div class="gl-panel gl-top">
+                            <div class="gl-panel-head"><span class="gl-dot gl-dot-gold"></span><h3 data-i18n="global_top_title">Top o'yinchilar</h3><span class="gl-crew-online" id="gl-crew-online"></span></div>
+                            <div class="gl-top-body" id="gl-top-body"><div class="gl-skel"></div></div>
+                            <button class="gl-cta gl-cta-gold" data-target="leaderboard"><i class="fa-solid fa-ranking-star"></i> <span data-i18n="global_open_lb">To'liq reyting</span></button>
+                        </div>
+                    </div>
+
+                    <!-- ACHIEVEMENTS -->
+                    <p class="sec-eyebrow gl-eyebrow" data-i18n="global_eyebrow_ach">Yutuqlar va raqobat</p>
+                    <div class="gl-panel gl-achp">
+                        <div class="gl-panel-head"><span class="gl-dot gl-dot-gold"></span><h3 data-i18n="global_ach">Yutuqlar</h3><span class="tag" id="gl-ach-count" style="color:var(--gold-bright,#4ade80)"></span></div>
+                        <div class="gl-ach-grid" id="gl-ach-grid"><div class="gl-skel"></div></div>
+                    </div>
+
+                    <!-- NEXT LEVEL REWARD -->
+                    <div class="gl-panel gl-nextlvl" id="gl-nextlvl" hidden="">
+                        <div class="gl-nl-ic" id="gl-nl-ic">🎁</div>
+                        <div class="gl-nl-tx">
+                            <div class="gl-nl-t" id="gl-nl-t">Keyingi daraja sovg'asi</div>
+                            <div class="gl-nl-s" id="gl-nl-s">—</div>
+                        </div>
+                    </div>
+
+                    <!-- RIVALS -->
+                    <div class="gl-panel gl-rivals" id="gl-rivals-panel" hidden="">
+                        <div class="gl-panel-head"><span class="gl-dot r"></span><h3 data-i18n="global_rivals">Raqiblaringiz</h3></div>
+                        <div class="rows" id="gl-rivals"></div>
+                    </div>
+
+                    <!-- QUICK -->
+                    <p class="sec-eyebrow gl-eyebrow" data-i18n="global_eyebrow_hub">Barcha bo'limlar</p>
+                    <div class="gl-quick" id="gl-quick">
+                        <button class="gl-q" data-target="games"><span class="gl-q-i">🎲</span><b data-i18n="games_nav_label">O'yinlar</b></button>
+                        <button class="gl-q" data-target="galaxy"><span class="gl-q-i">💫</span><b data-i18n="galaxy_nav_label">Galaktika</b></button>
+                        <button class="gl-q" data-target="nft-market"><span class="gl-q-i">🎁</span><b data-i18n="nft_nav_label">NFT Market</b></button>
+                        <button class="gl-q" data-target="geroy"><span class="gl-q-i">🛡️</span><b data-i18n="webapp_nav_geroy">Geroy</b></button>
+                        <button class="gl-q" data-target="shop"><span class="gl-q-i">🛒</span><b data-i18n="webapp_nav_shop">Do'kon</b></button>
+                        <button class="gl-q" data-target="para"><span class="gl-q-i">❤️</span><b data-i18n="webapp_nav_para">Param</b></button>
+                        <button class="gl-q" data-target="leaderboard"><span class="gl-q-i">🏆</span><b data-i18n="webapp_nav_leaderboard">Reyting</b></button>
+                        <button class="gl-q" data-target="tournament"><span class="gl-q-i">📢</span><b data-i18n="webapp_nav_tournament">Reklama</b></button>
+                        <button class="gl-q" data-target="holiday"><span class="gl-q-i">🎉</span><b data-i18n="webapp_nav_holiday">Bayram</b></button>
+                        <button class="gl-q" data-target="inventory"><span class="gl-q-i">🎒</span><b data-i18n="webapp_nav_inventory">Inventar</b></button>
+                        <button class="gl-q" data-target="support"><span class="gl-q-i">🎧</span><b data-i18n="webapp_nav_support">Yordam</b></button>
+                        <button class="gl-q" data-gl-action="ourbots"><span class="gl-q-i">🤖</span><b data-i18n="ourbots_title">Bizning botlar</b></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== LEADERBOARD ===== -->
+            <section class="view" id="view-leaderboard">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_leaderboard_title">Reyting</h2>
+                    <p data-i18n="webapp_leaderboard_sub">Eng zo'r o'yinchilar TOP-20 ro'yxati</p>
+                </div>
+                <div class="seg-control" id="lb-tabs">
+                    <button class="seg active" data-cat="wins" data-i18n="tab_wins">🏆 G'alabalar</button>
+                    <button class="seg" data-cat="games_count" data-i18n="tab_games">🎮 O'yinlar</button>
+                </div>
+                <div class="panel">
+                    <div class="lb-table" id="lb-container">
+                        <div class="skeleton-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TAQDIR BASHORATI ===== -->
+            <section class="view" id="view-fate">
+                <div class="view-head">
+                    <h2 data-i18n="fate_title">🔮 Taqdir bashorati</h2>
+                    <p data-i18n="fate_sub">Ikkovingiz qanchalik mos? Taqdir g'ildiragi aytadi.</p>
+                </div>
+                <div class="fate-input">
+                    <input type="text" id="fate-q" data-i18n-placeholder="fate_ph" placeholder="@username yoki ID">
+                    <button class="fate-go" id="fate-go" data-i18n="fate_go">🔮 Bashorat qil</button>
+                </div>
+                <div class="fate-stage" id="fate-stage"></div>
+            </section>
+
+            <!-- ===== SEVGI GALAKTIKASI ===== -->
+            <section class="view" id="view-galaxy">
+                <div class="view-head">
+                    <h2 data-i18n="galaxy_title">💫 Sevgi galaktikasi</h2>
+                    <p data-i18n="galaxy_hub_sub">Juft top · Taqdir · Bashorat</p>
+                </div>
+                <div class="seg-control" id="gx-hub-tabs">
+                    <button class="seg active" data-gxhub="finder" data-i18n="galaxy_tab_finder">💫 Galaktika</button>
+                    <button class="seg" data-gxhub="taqdir" data-i18n="para_mk_nav">💘 Taqdir</button>
+                    <button class="seg" data-gxhub="bashorat" data-i18n="fate_nav_label">🔮 Bashorat</button>
+                </div>
+                <div id="gx-tab-finder">
+                    <div class="galaxy-stage" id="galaxy-stage">
+                        <canvas id="galaxy-canvas"></canvas>
+                        <div class="galaxy-badge" id="galaxy-badge"></div>
+                        <div class="galaxy-cta">
+                            <button class="galaxy-random" id="galaxy-random">🎲 <span data-i18n="galaxy_random">Tasodifiy para top</span></button>
+                            <div class="galaxy-state" id="galaxy-state"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="gx-tab-taqdir" style="display:none;"></div>
+                <div id="gx-tab-bashorat" style="display:none;"></div>
+            </section>
+
+
+            <!-- ===== HISTORY ===== -->
+            <section class="view" id="view-history">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_history_title">O'tkazmalar tarixi</h2>
+                    <p data-i18n="webapp_history_sub">Oxirgi 20 ta pul/olmos o'tkazmangiz</p>
+                </div>
+                <div class="panel">
+                    <div class="history-list" id="history-container">
+                        <div class="skeleton-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ROLES ===== -->
+            <section class="view" id="view-roles">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_roles_title">O'yin rollari</h2>
+                    <p data-i18n="webapp_roles_sub">Barcha rollar va ularning qobiliyatlari</p>
+                </div>
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="roles-search" data-i18n-placeholder="webapp_roles_search" placeholder="Rol nomini qidirish...">
+                </div>
+                <div id="roles-container"></div>
+            </section>
+
+            <!-- ===== INVENTORY ===== -->
+            <section class="view" id="view-inventory">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_inventory_title">Shaxsiy inventar</h2>
+                    <p data-i18n="webapp_inventory_sub">Sotib olingan faol rollaringiz</p>
+                </div>
+                <div id="inventory-container"></div>
+            </section>
+
+            <!-- ===== PROTECTIONS ===== -->
+            <section class="view" id="view-protections">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_protections_title">Himoyalar</h2>
+                    <p data-i18n="webapp_protections_sub">O'yin ichida avtomatik ishlaydigan himoyalarni boshqaring</p>
+                </div>
+                <div class="panel">
+                    <div class="toggle-list" id="protections-container"></div>
+                </div>
+                <div class="panel" id="active-role-toggle-panel" style="margin-top:16px; display:none;">
+                    <div class="panel-head"><i class="fa-solid fa-star"></i><h3 data-i18n="webapp_nav_active_shop">Faol rollar</h3></div>
+                    <div class="toggle-list" id="active-role-toggle-container"></div>
+                </div>
+            </section>
+
+            <!-- ===== SHOP ===== -->
+            <section class="view" id="view-shop">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_shop_title">Qurol-yarog' do'koni</h2>
+                    <p data-i18n="webapp_shop_sub">Balansingizga himoya va buyumlar xarid qiling</p>
+                </div>
+                <div class="grid grid-3" id="shop-container"></div>
+
+                <div class="view-head" style="margin-top:24px;">
+                    <h2 data-i18n="webapp_currency_title">Pul va Olmos xarid qilish</h2>
+                    <p data-i18n="webapp_currency_sub">⭐️ Telegram Stars orqali to'g'ridan-to'g'ri xarid qiling</p>
+                </div>
+                <div class="panel" style="margin-bottom:16px;">
+                    <div class="panel-head"><i class="fa-solid fa-gem"></i><h3 data-i18n="webapp_currency_diamond">Olmos</h3></div>
+                    <div class="grid pack-grid" id="diamond-stars-container"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><i class="fa-solid fa-sack-dollar"></i><h3 data-i18n="webapp_currency_dollar">Dollar</h3></div>
+                    <div class="grid pack-grid" id="dollar-packs-container"></div>
+                </div>
+
+                <div class="view-head" style="margin-top:24px;">
+                    <h2 data-i18n="webapp_exchange_title">Ayirboshlash</h2>
+                    <p data-i18n="webapp_exchange_sub">Olmosni pulga yoki pulni olmosga almashtiring</p>
+                </div>
+                <div class="panel" style="margin-bottom:16px;">
+                    <div class="panel-head"><i class="fa-solid fa-right-left"></i><h3 data-i18n="webapp_exchange_sell">Olmos ➜ Pul</h3></div>
+                    <div class="grid pack-grid" id="exchange-sell-container"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><i class="fa-solid fa-right-left"></i><h3 data-i18n="webapp_exchange_buy">Pul ➜ Olmos</h3></div>
+                    <div class="grid pack-grid" id="exchange-buy-container"></div>
+                </div>
+            </section>
+
+            <!-- ===== GEROY ===== -->
+            <section class="view" id="view-geroy">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_geroy_title">Geroy</h2>
+                    <p data-i18n="webapp_geroy_sub">Shaxsiy Geroyingizni sotib oling va boshqaring</p>
+                </div>
+                <div class="seg-control" id="geroy-top-tabs">
+                    <button class="seg active" data-geroy-top="main" data-i18n="geroy_top_mine">🛡 Geroyim</button>
+                    <button class="seg" data-geroy-top="market" data-i18n="geroy_top_market">🏪 Savdo</button>
+                </div>
+                <div id="geroy-top-main">
+                    <div id="geroy-container"><div class="skeleton-list"></div></div>
+                </div>
+                <div id="geroy-top-market" style="display:none;">
+                <div class="seg-control" id="geroy-market-tabs">
+                    <button class="seg active" data-gm-tab="browse" data-i18n="geroy_market_tab_browse">Bozor</button>
+                    <button class="seg" data-gm-tab="mine" data-i18n="geroy_market_tab_mine">Mening e'lonim</button>
+                    <button class="seg" data-gm-tab="auction" data-i18n="geroy_auction_tab">🔨 Auksion</button>
+                    <button class="seg" data-gm-tab="admin" id="gm-tab-admin-btn" style="display:none;" data-i18n="geroy_market_tab_admin">Admin</button>
+                </div>
+                <div class="gm-tab-panel" id="gm-panel-browse">
+                    <div id="geroy-market-browse-container"><div class="skeleton-list"></div></div>
+                </div>
+                <div class="gm-tab-panel" id="gm-panel-auction" style="display:none;">
+                    <div class="panel" style="margin-bottom:14px;" id="ga-create-panel">
+                        <div class="panel-head"><i class="fa-solid fa-gavel"></i><h3 data-i18n="geroy_auction_create_title">🔨 Geroyingizni auksionga qo'ying</h3></div>
+                        <p class="games-chest-note" data-i18n="geroy_auction_create_note">Boshlang'ich narx belgilang — kim ko'p taklif qilsa, o'shanga ketadi. Taklif berilgan olmos darhol garovga olinadi, ustidan oshirilsa esa darhol qaytariladi.</p>
+                        <div id="ga-create-form">
+                            <div class="games-bet-row" style="margin-top:10px;">
+                                <input type="number" id="ga-start-price" class="games-input" min="1" data-i18n-placeholder="geroy_auction_start_price">
+                                <select id="ga-hours" class="games-input"></select>
+                            </div>
+                            <button class="sub-cta" id="ga-create-btn" data-i18n="geroy_auction_create_btn">Auksionga qo'yish</button>
+                            <div class="games-hint" id="ga-create-hint"></div>
+                        </div>
+                        <div class="games-hint err" id="ga-create-block" style="display:none; margin-top:10px;"></div>
+                    </div>
+                    <div id="ga-mine-container"></div>
+                    <h4 class="admin-sub" data-i18n="geroy_auction_active">Faol auksionlar</h4>
+                    <div id="ga-list-container"><div class="skeleton-list"></div></div>
+                </div>
+
+                <div class="gm-tab-panel" id="gm-panel-mine" style="display:none;">
+                    <div id="geroy-market-mine-container"><div class="skeleton-list"></div></div>
+                </div>
+                <div class="gm-tab-panel" id="gm-panel-admin" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-store"></i><h3 data-i18n="geroy_market_admin_create_title">🏪 Yangi do'kon geroyi qo'shish</h3></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="gm-admin-name" data-i18n-placeholder="geroy_market_admin_name_placeholder" placeholder="Geroy nomi">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="number" id="gm-admin-level" data-i18n-placeholder="geroy_market_admin_level_placeholder" placeholder="Daraja" min="1" value="1">
+                            <input type="number" id="gm-admin-price" data-i18n-placeholder="geroy_market_price_placeholder" placeholder="Narx (kamida 20 💎)" min="20">
+                        </div>
+                        <div class="seg-control" id="gm-admin-mode" style="margin-bottom:10px;">
+                            <button class="seg active" data-gm-mode="sale" data-i18n="geroy_admin_mode_sale">🏷 Qat'iy narx</button>
+                            <button class="seg" data-gm-mode="auction" data-i18n="geroy_admin_mode_auction">🔨 Auksion</button>
+                        </div>
+                        <div id="gm-admin-auction-row" style="display:none; margin-bottom:10px;">
+                            <select id="gm-admin-hours" class="games-input" style="width:100%;"></select>
+                        </div>
+                        <div class="admin-action-row">
+                            <button class="sub-cta" id="gm-admin-create-btn" data-i18n="geroy_market_admin_create_btn">Yaratish va sotuvga qo'yish</button>
+                        </div>
+                    </div>
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-list"></i><h3 data-i18n="geroy_market_admin_manage_title">Barcha faol e'lonlar (boshqarish)</h3></div>
+                        <div id="geroy-market-admin-list"></div>
+                    </div>
+                </div>
+                </div>
+            </section>
+
+            <!-- ===== NFT MARKET ===== -->
+            <section class="view" id="view-games">
+                <div class="view-head">
+                    <h2 data-i18n="games_view_title">🎲 O'yinlar</h2>
+                    <p data-i18n="games_view_sub">Omadingizni sinang — barcha yutuqlar o'yinchilar tikkan bankdan to'lanadi</p>
+                </div>
+
+                <div class="games-balance" id="games-balance">
+                    <div class="games-bal-item"><span class="games-bal-ico">💵</span><b id="games-bal-dollar">—</b></div>
+                    <div class="games-bal-item"><span class="games-bal-ico">💎</span><b id="games-bal-diamond">—</b></div>
+                </div>
+
+                <div class="games-lobby" id="games-lobby">
+                    <div class="games-lobby-head"><span data-i18n="pvp_lobby_title">⚔️ Sherik bilan</span><i class="games-lobby-new">NEW</i></div>
+                    <button class="games-card gc-chess" data-games-tab="pvp-chess">
+                        <span class="games-card-art"><span class="pvp-art pvp-art-chess"><b>♞</b></span><span class="pvp-card-badge">1v1</span></span>
+                        <span class="games-card-name" data-i18n="pvp_game_chess_short">Shaxmat</span>
+                        <span class="games-card-sub" data-i18n="pvp_lobby_chess">1v1 · yutguncha</span>
+                    </button>
+                    <button class="games-card gc-checkers" data-games-tab="pvp-checkers">
+                        <span class="games-card-art"><span class="pvp-art pvp-art-checkers"><i></i><i></i></span><span class="pvp-card-badge">1v1</span></span>
+                        <span class="games-card-name" data-i18n="pvp_game_checkers_short">Shashka</span>
+                        <span class="games-card-sub" data-i18n="pvp_lobby_checkers">1v1 · yutguncha</span>
+                    </button>
+                    <button class="games-card gc-connect4" data-games-tab="pvp-connect4">
+                        <span class="games-card-art"><span class="pvp-art pvp-art-c4"><i></i><i></i><i></i><i></i></span><span class="pvp-card-badge">1v1</span></span>
+                        <span class="games-card-name" data-i18n="pvp_game_connect4_short">To'rt qator</span>
+                        <span class="games-card-sub" data-i18n="pvp_lobby_connect4">1v1 · yutguncha</span>
+                    </button>
+                    <button class="games-card gc-ttt" data-games-tab="pvp-ttt">
+                        <span class="games-card-art"><span class="pvp-art pvp-art-ttt"><b>✕</b><b>○</b></span><span class="pvp-card-badge">1v1</span></span>
+                        <span class="games-card-name" data-i18n="pvp_game_ttt_short">X-O</span>
+                        <span class="games-card-sub" data-i18n="pvp_lobby_ttt">1v1 · tezkor</span>
+                    </button>
+                    <div class="games-lobby-head"><span data-i18n="pvp_lobby_luck">🎲 Omad o'yinlari</span></div>
+                    <button class="games-card gc-roulette" data-games-tab="roulette">
+                        <span class="games-card-art"><span class="games-card-ico">🎯</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_roulette">Ruletka</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_roulette">Umumiy tikish</span>
+                    </button>
+                    <button class="games-card gc-duel" data-games-tab="duel">
+                        <span class="games-card-art"><span class="games-card-ico">⚔️</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_duel">Duel</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_duel">1v1 jang</span>
+                    </button>
+                    <button class="games-card gc-guess" data-games-tab="guess">
+                        <span class="games-card-art"><span class="games-card-ico">🔢</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_guess">Son topish</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_guess">×5.4 koeff.</span>
+                    </button>
+                    <button class="games-card gc-chest" data-games-tab="chest">
+                        <span class="games-card-art"><span class="games-card-ico">🎁</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_chest">Sandiq</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_chest">6 xil sandiq</span>
+                    </button>
+                    <button class="games-card gc-coin" data-games-tab="coin">
+                        <span class="games-card-art"><span class="games-card-ico">🪙</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_coin">Tanga</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_coin">Bosh yo Orqa</span>
+                    </button>
+                    <button class="games-card gc-dice" data-games-tab="dice">
+                        <span class="games-card-art"><span class="games-card-ico">🎲</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_dice">Zar</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_dice">Kam yo Ko'p</span>
+                    </button>
+                    <button class="games-card gc-wheel" data-games-tab="wheel">
+                        <span class="games-card-art"><span class="games-card-ico">🎡</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_wheel">Chark</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_wheel">×10 gacha</span>
+                    </button>
+                    <button class="games-card gc-mines" data-games-tab="mines">
+                        <span class="games-card-art"><span class="games-card-ico">💣</span></span>
+                        <span class="games-card-name" data-i18n="games_tab_mines">Mina</span>
+                        <span class="games-card-sub" data-i18n="games_lobby_mines">×18.9 gacha</span>
+                    </button>
+                </div>
+
+                <div class="games-back-bar" id="games-back-bar" style="display:none;">
+                    <button class="games-back-btn" id="games-back-btn" type="button">‹</button>
+                    <b id="games-back-title"></b>
+                </div>
+
+                <div class="games-cur-switch" id="games-cur-switch" style="display:none;">
+                    <button class="games-cur active" data-cur="dollar">💵 <span data-i18n="games_cur_dollar">Dollar</span></button>
+                    <button class="games-cur" data-cur="diamond">💎 <span data-i18n="games_cur_diamond">Olmos</span></button>
+                </div>
+
+                <!-- ================= SHERIK O'YINI: TAKLIF YARATISH ================= -->
+                <div class="gm-tab-panel" id="games-panel-pvp" style="display:none;">
+                    <div class="pvp-hero" id="pvp-hero">
+                        <div class="pvp-hero-art" id="pvp-hero-art"></div>
+                        <div class="pvp-hero-text">
+                            <b id="pvp-hero-name"></b>
+                            <span id="pvp-hero-meta"></span>
+                        </div>
+                    </div>
+                    <div class="pvp-steps">
+                        <div class="pvp-step"><i>1</i><span data-i18n="pvp_step1">Tikishni tanlang</span></div>
+                        <div class="pvp-step"><i>2</i><span data-i18n="pvp_step2">Havolani sherigingizga yuboring</span></div>
+                        <div class="pvp-step"><i>3</i><span data-i18n="pvp_step3">U ham shuncha tikadi — g'olib hammasini oladi</span></div>
+                    </div>
+                    <div class="pvp-stake-card">
+                        <label for="pvp-amount" data-i18n="pvp_stake_label">Tikish</label>
+                        <div class="games-bet-row">
+                            <input type="number" id="pvp-amount" class="games-input" inputmode="numeric" placeholder="0" min="1">
+                            <button class="games-cta" id="pvp-create-btn" type="button" data-i18n="pvp_create_btn">Taklif yaratish</button>
+                        </div>
+                        <div class="pvp-chips" id="pvp-chips"></div>
+                        <div class="pvp-pot-line"><span data-i18n="pvp_winner_gets">G'olib oladi</span><b id="pvp-pot-preview">—</b></div>
+                    </div>
+                    <div class="games-hint" id="pvp-hint"></div>
+                    <div class="games-section-title" data-i18n="pvp_my_title">Mening o'yinlarim</div>
+                    <div id="pvp-my-list" class="pvp-list"></div>
+                </div>
+
+                <!-- ================= SHERIK O'YINI: DOSKA ================= -->
+                <div class="gm-tab-panel" id="games-panel-pvpmatch" style="display:none;">
+                    <div class="pvp-pot-bar"><span data-i18n="pvp_pot">Bank</span><b id="pvp-m-pot">—</b></div>
+                    <div class="pvp-player" id="pvp-p-top"></div>
+                    <div class="pvp-board-wrap">
+                        <div class="pvp-board" id="pvp-board"></div>
+                        <div class="pvp-promo" id="pvp-promo" style="display:none;"></div>
+                        <div class="pvp-overlay" id="pvp-overlay" style="display:none;"></div>
+                    </div>
+                    <div class="pvp-player" id="pvp-p-bottom"></div>
+                    <div class="pvp-status" id="pvp-status"></div>
+
+                    <div class="pvp-invite" id="pvp-invite" style="display:none;">
+                        <div class="pvp-invite-title" data-i18n="pvp_invite_title">Sherigingizni chaqiring</div>
+                        <div class="pvp-invite-sub" data-i18n="pvp_invite_sub">Havolani yuboring — u qabul qilishi bilan o'yin boshlanadi</div>
+                        <div class="pvp-link" id="pvp-link"></div>
+                        <div class="pvp-invite-actions">
+                            <button class="games-cta" id="pvp-share-btn" type="button" data-i18n="pvp_share_btn">Ulashish</button>
+                            <button class="pvp-ghost" id="pvp-copy-btn" type="button" data-i18n="pvp_copy_btn">Nusxa</button>
+                        </div>
+                        <div class="pvp-wait"><span class="pvp-dot-pulse"></span><span id="pvp-wait-text"></span></div>
+                        <button class="pvp-ghost danger wide" id="pvp-cancel-btn" type="button" data-i18n="pvp_cancel_btn">Bekor qilish — pul qaytadi</button>
+                    </div>
+
+                    <div class="pvp-join" id="pvp-join" style="display:none;">
+                        <div class="pvp-join-vs" id="pvp-join-vs"></div>
+                        <div class="pvp-join-grid">
+                            <div class="pvp-join-cell"><span data-i18n="pvp_join_stake">Sizning tikishingiz</span><b id="pvp-join-stake">—</b></div>
+                            <div class="pvp-join-cell gold"><span data-i18n="pvp_winner_gets">G'olib oladi</span><b id="pvp-join-pot">—</b></div>
+                        </div>
+                        <button class="games-cta pvp-cta-wide" id="pvp-join-btn" type="button" data-i18n="pvp_join_btn">Qabul qilish va o'ynash</button>
+                        <div class="games-hint" id="pvp-join-hint"></div>
+                        <div class="pvp-join-rules" data-i18n="pvp_join_rules">Qabul qilsangiz, tikish darhol yechiladi. G'olib ikkala tikishni oladi, durangda har kimga o'zi qaytadi.</div>
+                    </div>
+
+                    <div class="pvp-actions" id="pvp-actions" style="display:none;">
+                        <button class="pvp-ghost danger" id="pvp-resign-btn" type="button" data-i18n="pvp_resign_btn">Taslim bo'lish</button>
+                    </div>
+                    <div class="pvp-moves" id="pvp-moves"></div>
+                </div>
+
+                <!-- ================= RULETKA ================= -->
+                <div class="gm-tab-panel" id="games-panel-roulette" style="display:none;">
+                    <div class="games-stage">
+                        <div class="games-wheel" id="games-wheel">
+                            <div class="games-wheel-ring"></div>
+                            <div class="games-wheel-core">
+                                <div class="games-pot-label" data-i18n="games_pot_label">BANK</div>
+                                <div class="games-pot" id="games-pot">0</div>
+                                <div class="games-timer" id="games-timer">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="games-bet-row">
+                        <input type="number" id="games-roulette-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-roulette-btn" type="button" data-i18n="games_bet_btn">Tikish</button>
+                    </div>
+                    <div class="games-hint" id="games-roulette-hint"></div>
+
+                    <div class="games-section-title" data-i18n="games_players_title">Ishtirokchilar</div>
+                    <div id="games-roulette-players" class="games-players"></div>
+                    <div class="games-last" id="games-last-winner" style="display:none;"></div>
+                </div>
+
+                <!-- ================= DUEL ================= -->
+                <div class="gm-tab-panel" id="games-panel-duel" style="display:none;">
+                    <div class="games-coin-stage">
+                        <div class="games-coin" id="games-coin"><span id="games-coin-face">🪙</span></div>
+                    </div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-duel-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-duel-btn" type="button" data-i18n="games_duel_create_btn">Duel yaratish</button>
+                    </div>
+                    <div class="games-hint" id="games-duel-hint"></div>
+
+                    <div class="games-section-title" data-i18n="games_open_duels_title">Ochiq duellar</div>
+                    <div id="games-duel-list" class="games-players"></div>
+                </div>
+
+                <!-- ================= SON TOPISH ================= -->
+                <div class="gm-tab-panel" id="games-panel-guess" style="display:none;">
+                    <div class="games-guess-info">
+                        <span data-i18n="games_guess_pick">Bittasini tanlang</span>
+                        <b id="games-guess-mult">×5.4</b>
+                    </div>
+                    <div class="games-guess-grid" id="games-guess-grid"></div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-guess-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-guess-btn" type="button" data-i18n="games_guess_btn">O'ynash</button>
+                    </div>
+                    <div class="games-hint" id="games-guess-hint"></div>
+                    <div class="games-result" id="games-guess-result" style="display:none;"></div>
+                </div>
+
+                <!-- ================= TANGA ================= -->
+                <div class="gm-tab-panel" id="games-panel-coin" style="display:none;">
+                    <div class="games-coin-stage">
+                        <div class="games-coin" id="games-coin2"><span id="games-coin2-face">🪙</span></div>
+                    </div>
+                    <div class="games-choice-row" id="games-coin-choice">
+                        <button class="games-choice" data-coin="bosh" data-i18n="games_coin_heads">Bosh</button>
+                        <button class="games-choice" data-coin="orqa" data-i18n="games_coin_tails">Orqa</button>
+                    </div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-coin-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-coin-btn" type="button" data-i18n="games_guess_btn">O'ynash</button>
+                    </div>
+                    <div class="games-hint" id="games-coin-hint"></div>
+                    <div class="games-result" id="games-coin-result" style="display:none;"></div>
+                </div>
+
+                <!-- ================= ZAR ================= -->
+                <div class="gm-tab-panel" id="games-panel-dice" style="display:none;">
+                    <div class="games-dice-stage"><div class="games-dice" id="games-dice-face">🎲</div></div>
+                    <div class="games-choice-row" id="games-dice-choice">
+                        <button class="games-choice" data-dice="kam" data-i18n="games_dice_low">Kam (1-3)</button>
+                        <button class="games-choice" data-dice="kop" data-i18n="games_dice_high">Ko'p (4-6)</button>
+                    </div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-dice-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-dice-btn" type="button" data-i18n="games_guess_btn">O'ynash</button>
+                    </div>
+                    <div class="games-hint" id="games-dice-hint"></div>
+                    <div class="games-result" id="games-dice-result" style="display:none;"></div>
+                </div>
+
+                <!-- ================= CHARK ================= -->
+                <div class="gm-tab-panel" id="games-panel-wheel" style="display:none;">
+                    <div class="games-stage">
+                        <div class="games-wheel" id="games-wheel2">
+                            <div class="games-wheel-ring"></div>
+                            <div class="games-wheel-core">
+                                <div class="games-pot" id="games-wheel-mult">×?</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-wheel-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-wheel-btn" type="button" data-i18n="games_wheel_spin">Charxni aylantirish</button>
+                    </div>
+                    <div class="games-hint" id="games-wheel-hint"></div>
+                    <div class="games-result" id="games-wheel-result" style="display:none;"></div>
+                </div>
+
+                <!-- ================= MINA ================= -->
+                <div class="gm-tab-panel" id="games-panel-mines" style="display:none;">
+                    <p class="games-chest-note" data-i18n="games_mines_hint">9 katakdan 3 tasida mina bor</p>
+                    <div class="games-mines-grid" id="games-mines-grid"></div>
+                    <div class="games-guess-info">
+                        <span data-i18n="games_mines_pick">Nechta katak ochasiz?</span>
+                        <b id="games-mines-mult">×1.35</b>
+                    </div>
+                    <div class="games-choice-row" id="games-mines-choice"></div>
+                    <div class="games-bet-row">
+                        <input type="number" id="games-mines-amount" class="games-input" placeholder="0" min="1">
+                        <button class="games-cta" id="games-mines-btn" type="button" data-i18n="games_guess_btn">O'ynash</button>
+                    </div>
+                    <div class="games-hint" id="games-mines-hint"></div>
+                    <div class="games-result" id="games-mines-result" style="display:none;"></div>
+                </div>
+
+                <!-- ================= SANDIQ ================= -->
+                <div class="gm-tab-panel" id="games-panel-chest" style="display:none;">
+                    <p class="games-chest-note" data-i18n="games_chest_note">Ichidan doim anjom chiqadi — pul yoki olmos emas.</p>
+                    <div class="games-chest-grid" id="games-chest-grid"></div>
+                    <div class="games-chest-open" id="games-chest-open" style="display:none;"></div>
+                </div>
+            </section>
+
+            <section class="view" id="view-nft-market">
+                <div class="nm-head">
+                    <div class="nm-head-text">
+                        <h2 data-i18n="nft_view_title">🎁 NFT Market</h2>
+                        <p data-i18n="nft_view_sub">Telegram sovg'alarini olmosga sotib oling — to'g'ridan-to'g'ri Telegram hisobingizga yuboriladi</p>
+                    </div>
+                    <div class="nm-head-r">
+                        <div class="nm-wallet"><span>💎</span><b id="nm-wallet-diamond">—</b></div>
+                        <button class="nm-mine-btn" id="nm-mine-btn" type="button" data-i18n-title="nft_tab_mine" title="Xaridlarim"><i class="fa-solid fa-bag-shopping"></i></button>
+                    </div>
+                </div>
+                <div class="nm-tabs" id="nm-tabs">
+                    <button class="nm-tab active" data-nm-tab="gifts"><i class="fa-solid fa-gift"></i><span data-i18n="nft_tab_browse">Sovg'alar</span></button>
+                    <button class="nm-tab" data-nm-tab="resale"><i class="fa-solid fa-gem"></i><span data-i18n="resale_tab_label">Collectibles</span></button>
+                    <button class="nm-tab" data-nm-tab="auction"><i class="fa-solid fa-gavel"></i><span data-i18n="nm_tab_auction">Auksion</span></button>
+                    <button class="nm-tab" data-nm-tab="premium"><i class="fa-solid fa-crown"></i><span data-i18n="premium_tab_label">Premium</span></button>
+                    <button class="nm-tab" data-nm-tab="admin" id="nft-tab-admin-btn" style="display:none;"><i class="fa-solid fa-sliders"></i><span data-i18n="nft_tab_admin">Admin</span></button>
+                </div>
+
+                <div class="nm-panel" id="nm-p-gifts"><div id="nm-gifts"></div><div id="nm-feed"></div></div>
+
+                <div class="nm-panel" id="nm-p-resale" hidden="">
+                    <div id="nm-own-sale"></div>
+                    <div id="nm-resale-types"></div>
+                    <div id="nm-resale-detail" hidden="">
+                        <div class="nm-subhead">
+                            <button class="nm-back" id="nm-resale-back" type="button"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div><b id="nm-resale-title"></b><small id="nm-resale-count"></small></div>
+                        </div>
+                        <div id="nm-resale-items"></div>
+                    </div>
+                </div>
+
+                <div class="nm-panel" id="nm-p-auction" hidden=""><div id="nm-auctions"></div></div>
+
+                <div class="nm-panel" id="nm-p-premium" hidden=""><div id="nm-premium"></div></div>
+
+                <div class="nm-panel" id="nm-p-mine" hidden=""><div id="nm-mine"></div></div>
+
+                <div class="nm-panel" id="nm-p-admin" hidden="">
+                    <div class="nm-seg" id="nm-admin-seg">
+                        <button class="active" data-nm-admin="overview"><i class="fa-solid fa-chart-simple"></i><span>Umumiy</span></button>
+                        <button data-nm-admin="gifts"><i class="fa-solid fa-gift"></i><span>Sovg'alar</span></button>
+                        <button data-nm-admin="resale"><i class="fa-solid fa-gem"></i><span>Collectibles</span></button>
+                        <button data-nm-admin="premium"><i class="fa-solid fa-crown"></i><span>Premium</span></button>
+                        <button data-nm-admin="own"><i class="fa-solid fa-gavel"></i><span>NFT'larim</span></button>
+                    </div>
+
+                    <div class="nm-admin-pane" id="nm-a-overview">
+                        <div class="nm-stats">
+                            <div class="nm-stat nm-stat-main"><small>Sarflash mumkin</small><b id="nm-a-effective">—</b></div>
+                            <div class="nm-stat"><small>Byudjet</small><b id="nm-a-budget">—</b></div>
+                            <div class="nm-stat"><small>Hisobda</small><b id="nm-a-real">—</b></div>
+                        </div>
+                        <div class="nm-box" id="nm-a-budget-card" hidden="">
+                            <div class="nm-card-title">Stars byudjeti</div>
+                            <p class="nm-hint">Market shu miqdordan ortiq Stars sarflamaydi. Bo'sh qoldirsangiz — cheklovsiz (hisobdagi hammasi).</p>
+                            <div class="nm-row">
+                                <input class="nm-input" id="nm-a-budget-input" inputmode="numeric" placeholder="Masalan: 500">
+                                <button class="nm-btn nm-btn-primary" id="nm-a-budget-save" type="button">Saqlash</button>
+                            </div>
+                        </div>
+                        <div class="nm-box">
+                            <div class="nm-card-title">Telegram bilan yangilash</div>
+                            <p class="nm-hint">Sovg'alar har soatda, Collectibles har 30 daqiqada avtomatik yangilanadi. Qo'lda yangilash:</p>
+                            <div class="nm-btn-row">
+                                <button class="nm-btn" data-nm-sync="gifts" type="button"><i class="fa-solid fa-rotate"></i> Sovg'alar</button>
+                                <button class="nm-btn" data-nm-sync="resale" type="button"><i class="fa-solid fa-rotate"></i> Collectibles</button>
+                                <button class="nm-btn" data-nm-sync="premium" type="button"><i class="fa-solid fa-rotate"></i> Premium</button>
+                            </div>
+                        </div>
+    <div class="nm-box" id="nm-a-history">
+                            <div class="nm-card-title">Bugungi xaridlar</div>
+                        <div class="nm-seg nm-seg-sm" id="nm-a-history-seg">
+                            <button class="active" data-h="gifts">Sovg'alar</button>
+                            <button data-h="resale">Collectibles</button>
+                            <button data-h="premium">Premium</button>
+                        </div>
+                        <div id="nm-a-history-list"></div>
+                    </div>
+                    </div>
+
+                    <div class="nm-admin-pane" id="nm-a-own" hidden="">
+                        <div class="nm-box">
+                            <div class="nm-card-title">Hisobingizdagi NFT'lar</div>
+                            <p class="nm-hint">Faqat noyob (upgrade qilingan) NFT'lar sotiladi — oddiy sovg'alarni Telegram o'tkazishga ruxsat bermaydi. Sotilgach NFT xaridorga avtomatik o'tkaziladi.</p>
+                            <button class="nm-btn" id="nm-own-sync" type="button"><i class="fa-solid fa-rotate"></i> Hisobdan yangilash</button>
+                        </div>
+                        <div id="nm-own-soon"></div>
+                        <div id="nm-own-list"></div>
+                        <div id="nm-own-sold"></div>
+                    </div>
+
+                    <div class="nm-admin-pane" id="nm-a-gifts" hidden="">
+                        <p class="nm-hint">Narx qo'yilgan sovg'alar do'konda ko'rinadi. "Olish" — do'kondan olib tashlaydi.</p>
+                        <div id="nm-a-gifts-list"></div>
+                    </div>
+
+                    <div class="nm-admin-pane" id="nm-a-resale" hidden="">
+                        <div id="nm-a-resale-main">
+                            <div class="nm-box">
+                                <div class="nm-card-title">Kurs</div>
+                                <p class="nm-hint">Collectibles narxi avtomatik hisoblanadi: Stars narxi × kurs.</p>
+                                <div class="nm-row">
+                                    <span class="nm-rate-label">1 ⭐ =</span>
+                                    <input class="nm-input" id="nm-a-rate" inputmode="decimal" placeholder="1.25">
+                                    <span class="nm-rate-label">💎</span>
+                                    <button class="nm-btn nm-btn-primary" id="nm-a-rate-save" type="button">Saqlash</button>
+                                </div>
+                                <div class="nm-hint" id="nm-a-rate-example"></div>
+                            </div>
+                            <input class="nm-input nm-search" id="nm-a-resale-search" placeholder="🔍 Qidirish: Star Notepad, Bear...">
+                            <div class="nm-seg nm-seg-sm" id="nm-a-resale-filter">
+                                <button class="active" data-f="all">Hammasi</button>
+                                <button data-f="on">Do'kondagilar</button>
+                            </div>
+                            <div id="nm-a-resale-types"></div>
+                        </div>
+                        <div id="nm-a-resale-detail" hidden="">
+                            <div class="nm-subhead">
+                                <button class="nm-back" id="nm-a-resale-back" type="button"><i class="fa-solid fa-chevron-left"></i></button>
+                                <div><b id="nm-a-resale-title"></b><small id="nm-a-resale-count"></small></div>
+                            </div>
+                            <div id="nm-a-resale-items"></div>
+                        </div>
+                    </div>
+
+                    <div class="nm-admin-pane" id="nm-a-premium" hidden=""><div id="nm-a-premium-list"></div></div>
+
+                </div>
+            </section>
+
+            <div class="nm-sheet" id="nm-sheet" hidden="">
+                <div class="nm-sheet-bg" data-nm-close=""></div>
+                <div class="nm-sheet-card">
+                    <button class="nm-sheet-x" data-nm-close="" type="button"><i class="fa-solid fa-xmark"></i></button>
+                    <div id="nm-sheet-body"></div>
+                </div>
+            </div>
+
+            <!-- ===== TRANSFER ===== -->
+            <section class="view" id="view-transfer">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_transfer_title">O'tkazma</h2>
+                    <p data-i18n="webapp_transfer_sub">Dollar, olmos yoki inventar buyumini boshqa foydalanuvchiga o'tkazing</p>
+                </div>
+                <div class="panel">
+                    <div class="transfer-target-row">
+                        <label class="transfer-label" data-i18n="webapp_transfer_to">Kimga:</label>
+                        <div class="seg-control" id="transfer-target-tabs">
+                            <button class="seg active" data-target-type="username" data-i18n="tab_username">@ Username</button>
+                            <button class="seg" data-target-type="id" data-i18n="tab_telegram_id">🆔 Telegram ID</button>
+                            <button class="seg" data-target-type="para" id="transfer-para-tab" data-i18n="tab_param">💞 Param</button>
+                        </div>
+                        <input type="text" id="transfer-target-username" data-i18n-placeholder="placeholder_username_generic" placeholder="Foydalanuvchi @username">
+                        <input type="text" id="transfer-target-id" data-i18n-placeholder="placeholder_id_generic" placeholder="Foydalanuvchi Telegram ID raqami" inputmode="numeric" style="display:none;">
+                        <div id="transfer-target-preview" class="target-preview" style="display:none;"></div>
+                    </div>
+                    <div class="transfer-kind-row">
+                        <label class="transfer-label" data-i18n="webapp_transfer_what">Nima:</label>
+                        <div class="seg-control" id="transfer-kind-tabs">
+                            <button class="seg active" data-kind="dollar" data-i18n="tab_dollar">💵 Dollar</button>
+                            <button class="seg" data-kind="diamond" data-i18n="tab_diamond">💎 Olmos</button>
+                            <button class="seg" data-kind="item" data-i18n="tab_item">🎒 Inventar</button>
+                        </div>
+                    </div>
+                    <div id="transfer-amount-row">
+                        <label class="transfer-label" data-i18n="webapp_transfer_amount">Miqdor:</label>
+                        <input type="text" id="transfer-amount" data-i18n-placeholder="placeholder_amount_example" placeholder="Masalan: 100" inputmode="numeric">
+                    </div>
+                    <div id="transfer-item-row" style="display:none;">
+                        <label class="transfer-label" data-i18n="webapp_transfer_item">Buyum:</label>
+                        <select id="transfer-item-field"></select>
+                    </div>
+                    <div class="transfer-fee-note" id="transfer-fee-note"></div>
+                    <button class="sub-cta" id="transfer-submit-btn" data-i18n="webapp_transfer_submit" style="margin-top:14px;">O'tkazish</button>
+                </div>
+            </section>
+
+            <!-- ===== PARA ===== -->
+            <section class="view" id="view-para">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_para_title">Mening param</h2>
+                    <p data-i18n="webapp_para_sub">Sherigingiz haqida ma'lumot</p>
+                </div>
+
+                <div id="para-top-mine">
+                    <div class="panel" id="para-container"></div>
+
+                    <div class="panel" id="para-transfer-panel" style="display:none; margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-gift"></i><h3 data-i18n="panel_transfer_to_para">Paraga o'tkazish</h3></div>
+                        <div class="seg-control" id="para-transfer-kind-tabs">
+                            <button class="seg active" data-kind="dollar" data-i18n="tab_dollar">💵 Dollar</button>
+                            <button class="seg" data-kind="diamond" data-i18n="tab_diamond">💎 Olmos</button>
+                            <button class="seg" data-kind="item" data-i18n="tab_item">🎒 Inventar</button>
+                        </div>
+                        <div id="para-transfer-amount-row">
+                            <input type="text" id="para-transfer-amount" data-i18n-placeholder="placeholder_amount_example2" placeholder="Miqdor, masalan: 100" inputmode="numeric">
+                        </div>
+                        <div id="para-transfer-item-row" style="display:none;">
+                            <select id="para-transfer-item-field"></select>
+                        </div>
+                        <div class="transfer-fee-note" id="para-transfer-fee-note" data-i18n="label_commission_fixed">Komissiya: 10 $</div>
+                        <button class="sub-cta" id="para-transfer-submit-btn" data-i18n="webapp_transfer_submit" style="margin-top:12px;">O'tkazish</button>
+                    </div>
+                </div>
+
+                <!-- 💘 Taqdir — para bozori (shu menyu ichida) -->
+                <div id="para-top-taqdir" style="display:none;">
+                    <p class="pm-intro" data-i18n="para_mk_sub">Taqdiringni top — mahringizni qo'ying yoki sherik tanlang</p>
+                    <div class="pm-tabs" id="pm-tabs">
+                        <button class="pm-tab active" data-pm-tab="browse" data-i18n="para_mk_tab_browse">Kashf et</button>
+                        <button class="pm-tab" data-pm-tab="mine" data-i18n="para_mk_tab_mine">Mening kartam</button>
+                    </div>
+                    <div class="pm-panel" id="pm-panel-browse">
+                        <div id="pm-browse-list" class="pm-grid"></div>
+                    </div>
+                    <div class="pm-panel" id="pm-panel-mine" style="display:none;">
+                        <div id="pm-mine"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SUPPORT CHAT ===== -->
+            <section class="view" id="view-support">
+                <div class="view-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                    <div>
+                        <h2 data-i18n="webapp_nav_support">Yordam</h2>
+                        <p data-i18n="webapp_support_sub">Operator bilan bog'laning — istalgan tilda yozishingiz mumkin</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="support-photo-btn" id="support-chat-lang-btn" type="button" title="Til / Language" data-i18n-title="support_chat_lang_title">🌐</button>
+                        <button class="support-photo-btn" id="support-chat-clear-btn" type="button" data-i18n-title="webapp_support_clear_title" title="Chatni tozalash"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+                <div class="seg-control support-seg" id="support-tabs">
+                    <button class="seg active" data-goto-support="" data-i18n="webapp_nav_support">Yordam</button>
+                    <button class="seg " data-goto-gchat="" data-i18n="gchat_nav_label">Global chat</button>
+                </div>
+
+                <div class="panel support-chat-panel" id="support-panel-support">
+                    <div class="admin-support-customer-card" id="support-chat-header" style="display:none;"></div>
+                    <div id="support-chat-messages" class="support-chat-messages"></div>
+                    <div class="support-chat-input-row">
+                        <button class="support-photo-btn" id="support-chat-photo-btn" type="button"><i class="fa-solid fa-image"></i></button>
+                        <input type="file" id="support-chat-photo-input" accept="image/*" style="display:none;">
+                        <textarea id="support-chat-input" rows="1" data-i18n-placeholder="webapp_support_placeholder" placeholder="Xabar yozing..."></textarea>
+                        <button class="sub-cta" id="support-chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="view" id="view-gchat">
+                <div class="view-head">
+                    <h2 data-i18n="gchat_view_title">💬 Global chat</h2>
+                    <p data-i18n="gchat_view_sub">Barcha o'yinchilar uchun umumiy xona — hurmatli bo'ling</p>
+                </div>
+                <div class="seg-control support-seg" id="gchat-tabs">
+                    <button class="seg " data-goto-support="" data-i18n="webapp_nav_support">Yordam</button>
+                    <button class="seg active" data-goto-gchat="" data-i18n="gchat_nav_label">Global chat</button>
+                </div>
+                <div class="panel support-chat-panel" id="support-panel-gchat">
+                    <div id="gchat-messages" class="gchat-messages"></div>
+                    <div id="gchat-reply-bar" style="display:none;"></div>
+                    <div class="support-chat-input-row">
+                        <textarea id="gchat-input" rows="1" maxlength="400" data-i18n-placeholder="gchat_placeholder" placeholder="Xabar yozing..."></textarea>
+                        <button class="sub-cta" id="gchat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                    <div class="gchat-hint" id="gchat-hint"></div>
+                </div>
+            </section>
+
+            <!-- ===== TURNIR MENEJERI (cheklangan reklama boshqaruvi) ===== -->
+            <section class="view" id="view-tm-tournament">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_nav_tm_tournament">🏆 Turnament</h2>
+                    <p data-i18n="tm_view_subtitle">O'z reklama/turnirlaringizni joylashtiring va boshqaring</p>
+                </div>
+
+                <div class="tm-hero-card">
+                    <div class="tm-hero-glow"></div>
+                    <div class="tm-hero-row">
+                        <span class="tm-role-badge" data-i18n="tm_hero_badge">🏆 TURNIR MENEJERI</span>
+                        <span id="tm-lang-badge" class="tm-lang-pill"></span>
+                    </div>
+                    <div class="tm-stat-row">
+                        <div class="tm-stat">
+                            <div class="tm-stat-icon">📢</div>
+                            <div class="tm-stat-num" id="tm-stat-total">0</div>
+                            <div class="tm-stat-label" data-i18n="tm_stat_total">Jami</div>
+                        </div>
+                        <div class="tm-stat-sep"></div>
+                        <div class="tm-stat">
+                            <div class="tm-stat-icon">🔴</div>
+                            <div class="tm-stat-num" id="tm-stat-active" style="color:#f87171;">0</div>
+                            <div class="tm-stat-label" data-i18n="tm_stat_active">Hozirgi</div>
+                        </div>
+                        <div class="tm-stat-sep"></div>
+                        <div class="tm-stat">
+                            <div class="tm-stat-icon">📅</div>
+                            <div class="tm-stat-num" id="tm-stat-upcoming">0</div>
+                            <div class="tm-stat-label" data-i18n="tm_stat_upcoming">Kelasi</div>
+                        </div>
+                        <div class="tm-stat-sep"></div>
+                        <div class="tm-stat">
+                            <div class="tm-stat-icon">🏁</div>
+                            <div class="tm-stat-num" id="tm-stat-finished">0</div>
+                            <div class="tm-stat-label" data-i18n="tm_stat_finished">Oldingi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seg-control" id="tm-status-tabs" style="margin-top:18px;">
+                    <button class="seg active" data-tm-tab="all" data-i18n="tm_tab_all">🗂 Barchasi</button>
+                    <button class="seg" data-tm-tab="upcoming" data-i18n="tm_tab_upcoming">📅 Kelasi</button>
+                    <button class="seg" data-tm-tab="active" data-i18n="tm_tab_active">🔴 Hozirgi</button>
+                    <button class="seg" data-tm-tab="finished" data-i18n="tm_tab_finished">🏁 Oldingi</button>
+                </div>
+                <div class="search-bar" style="margin-top:12px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="tm-t-search" data-i18n-placeholder="tm_search_placeholder" placeholder="Reklama nomi bo'yicha qidirish...">
+                </div>
+                <div id="tm-t-list" class="admin-tlist" style="margin-top:12px;"></div>
+
+                <div class="panel tm-form-panel" style="margin-top:16px;">
+                    <div class="panel-head"><i class="fa-solid fa-bullhorn"></i><h3 id="tm-t-form-title" data-i18n="tournament_new_btn">➕ Yangi reklama</h3></div>
+                    <div class="tm-section-label" data-i18n="tm_section_main_info">📝 Asosiy ma'lumot</div>
+                    <div class="admin-action-row">
+                        <input type="text" id="tm-t-title" data-i18n-placeholder="tournament_title_placeholder" placeholder="Reklama nomi">
+                    </div>
+                    <div class="tm-section-label" data-i18n="tm_section_formatting">🎨 Formatlash</div>
+                    <div class="admin-action-row adm-t-color-strip" data-textarea="tm-t-banner">
+                        <button type="button" class="adm-t-color-btn" data-color-name="oq" style="background:#e8e8e8;" title="Oddiy (rangsiz)" data-i18n-title="color_oq"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="qizil" style="background:#f87171;" title="Qizil" data-i18n-title="color_qizil"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="pushti" style="background:#f472b6;" title="Pushti" data-i18n-title="color_pushti"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="binafsha" style="background:#c084fc;" title="Binafsha" data-i18n-title="color_binafsha"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="siyoh" style="background:#818cf8;" title="Siyohrang" data-i18n-title="color_siyoh"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="moviy" style="background:#60a5fa;" title="Moviy" data-i18n-title="color_moviy"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="osmon" style="background:#38bdf8;" title="Osmon rang" data-i18n-title="color_osmon"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="zumrad" style="background:#2dd4bf;" title="Zumrad" data-i18n-title="color_zumrad"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="yashil" style="background:#4ade80;" title="Yashil" data-i18n-title="color_yashil"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="limon" style="background:#a3e635;" title="Limon" data-i18n-title="color_limon"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="sariq" style="background:#facc15;" title="Sariq" data-i18n-title="color_sariq"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="oltin" style="background:#fbbf24;" title="Oltin" data-i18n-title="color_oltin"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="apelsin" style="background:#fb923c;" title="To'q sariq" data-i18n-title="color_apelsin"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="jigar" style="background:#d4a373;" title="Jigarrang" data-i18n-title="color_jigar"></button>
+                        <button type="button" class="adm-t-color-btn" data-color-name="kulrang" style="background:#cbd5e1;" title="Kulrang" data-i18n-title="color_kulrang"></button>
+                    </div>
+                    <div class="admin-action-row adm-t-size-strip" data-textarea="tm-t-banner">
+                        <button type="button" class="adm-t-size-btn" data-size-name="normal" style="font-size:13px;" title="Oddiy" data-i18n-title="size_normal">A</button>
+                        <button type="button" class="adm-t-size-btn" data-size-name="kichik" style="font-size:11px;" title="Kichik" data-i18n-title="size_kichik">A</button>
+                        <button type="button" class="adm-t-size-btn" data-size-name="katta" style="font-size:16px;" title="Katta" data-i18n-title="size_katta">A</button>
+                        <button type="button" class="adm-t-size-btn" data-size-name="jkatta" style="font-size:19px;" title="Juda katta" data-i18n-title="size_jkatta">A</button>
+                    </div>
+                    <div class="admin-action-row adm-t-emoji-strip" data-textarea="tm-t-banner">
+                        <button type="button" class="adm-t-emoji-btn">🏆</button>
+                        <button type="button" class="adm-t-emoji-btn">🎉</button>
+                        <button type="button" class="adm-t-emoji-btn">🔥</button>
+                        <button type="button" class="adm-t-emoji-btn">💎</button>
+                        <button type="button" class="adm-t-emoji-btn">👑</button>
+                        <button type="button" class="adm-t-emoji-btn">⭐️</button>
+                        <button type="button" class="adm-t-emoji-btn">🎁</button>
+                        <button type="button" class="adm-t-emoji-btn">📢</button>
+                        <button type="button" class="adm-t-emoji-btn">✅</button>
+                        <button type="button" class="adm-t-emoji-btn">❌</button>
+                        <button type="button" class="adm-t-emoji-btn">🕐</button>
+                        <button type="button" class="adm-t-emoji-btn">📅</button>
+                        <button type="button" class="adm-t-emoji-btn">💰</button>
+                        <button type="button" class="adm-t-emoji-btn">🎯</button>
+                        <button type="button" class="adm-t-emoji-btn">⚔️</button>
+                        <button type="button" class="adm-t-emoji-btn">🛡️</button>
+                        <button type="button" class="adm-t-emoji-btn">🎭</button>
+                        <button type="button" class="adm-t-emoji-btn">💥</button>
+                        <button type="button" class="adm-t-emoji-btn">🚀</button>
+                        <button type="button" class="adm-t-emoji-btn">🎮</button>
+                    </div>
+                    <div class="admin-action-row">
+                        <textarea id="tm-t-banner" data-i18n-placeholder="tournament_banner_placeholder" placeholder="Reklama matni (istalgancha uzun, emoji bilan yozishingiz mumkin)" rows="6"></textarea>
+                    </div>
+                    <div class="tm-section-label" data-i18n="tm_section_details">📇 Tafsilotlar</div>
+                    <div class="admin-action-row">
+                        <input type="text" id="tm-t-event-date" data-i18n-placeholder="tournament_event_date_placeholder" placeholder="Sana va vaqt (masalan: 15-iyul, 19:00)">
+                    </div>
+                    <div class="admin-action-row">
+                        <input type="text" id="tm-t-contact-username" data-i18n-placeholder="tm_contact_username_placeholder" placeholder="Qatnashish uchun username (masalan: username)">
+                    </div>
+                    <div id="tm-t-contact-preview" class="admin-user-card" style="display:none; margin-bottom:12px;"></div>
+                    <div class="admin-action-row">
+                        <input type="text" id="tm-t-contact-btn-text" data-i18n-placeholder="tm_contact_btn_text_placeholder" placeholder="Tugma matni (bo'sh — standart matn)">
+                    </div>
+                    <div class="tm-section-label" data-i18n="tm_section_images">🖼 Rasmlar</div>
+                    <div class="admin-action-row">
+                        <input type="hidden" id="tm-t-banner-image">
+                        <button class="sub-cta" id="tm-t-upload-btn" type="button" data-i18n="tournament_upload_btn">🖼 Rasm yuklash</button>
+                        <input type="file" id="tm-t-upload-input" accept="image/*" style="display:none;">
+                        <img id="tm-t-banner-preview" src="" alt="" style="display:none; height:44px; border-radius:8px; object-fit:cover;">
+                    </div>
+                    <div class="admin-action-row">
+                        <input type="hidden" id="tm-t-banner-images">
+                        <button class="sub-cta" id="tm-t-upload-extra-btn" type="button" data-i18n="tournament_upload_extra_btn">🖼➕ Slayd rasmlarini qo'shish</button>
+                        <input type="file" id="tm-t-upload-extra-input" accept="image/*" multiple="" style="display:none;">
+                    </div>
+                    <div id="tm-t-extra-preview-list" class="admin-tlist"></div>
+                    <div class="tm-section-label" data-i18n="tm_section_status">⚙️ Holat</div>
+                    <div class="admin-action-row">
+                        <select id="tm-t-status">
+                            <option value="upcoming" data-i18n="tm_status_upcoming">📅 Kelasi</option>
+                            <option value="active" data-i18n="tm_status_active">🔴 Hozirgi (Live)</option>
+                            <option value="finished" data-i18n="tm_status_finished">🏁 Tugagan</option>
+                        </select>
+                    </div>
+                    <div id="tm-t-winner-row" style="display:none;">
+                        <div class="admin-action-row">
+                            <input type="text" id="tm-t-winner-name" data-i18n-placeholder="tournament_winner_name_placeholder" placeholder="G'olib ismi">
+                            <input type="text" id="tm-t-winner-team" data-i18n-placeholder="tournament_winner_team_placeholder" placeholder="G'olib jamoasi">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="tm-t-winner-uid" data-i18n-placeholder="tm_winner_uid_placeholder" placeholder="G'olibning Telegram ID (ixtiyoriy)" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div class="admin-action-row">
+                        <button class="sub-cta" id="tm-t-save-btn" data-i18n="admin_action_save">Saqlash</button>
+                        <button class="sub-cta stars" id="tm-t-preview-btn" data-i18n="tournament_preview_btn">👁 Ko'rish</button>
+                        <button class="sub-cta danger" id="tm-t-delete-btn" style="display:none;" data-i18n="admin_action_delete">O'chirish</button>
+                        <button class="sub-cta stars" id="tm-t-new-btn" data-i18n="tournament_new_btn">➕ Yangi reklama</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== GROUP SETTINGS ===== -->
+            <section class="view" id="view-groups">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_groups_title">Guruh sozlamalari</h2>
+                    <p data-i18n="webapp_groups_sub">Admin bo'lgan guruhlaringiz sozlamalarini boshqaring</p>
+                </div>
+                <div class="group-select-row">
+                    <select id="group-select"></select>
+                </div>
+                <div class="grid grid-2">
+                    <div class="panel">
+                        <div class="panel-head"><i class="fa-solid fa-gun"></i><h3 data-i18n="webapp_groups_weapons">Qurol-buyumlar</h3></div>
+                        <div class="toggle-list" id="group-weapons-container"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><i class="fa-solid fa-sliders"></i><h3 data-i18n="webapp_groups_more">Qo'shimcha sozlamalar</h3></div>
+                        <div class="toggle-list" id="group-more-container"></div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top:16px;">
+                    <div class="panel-head"><i class="fa-solid fa-star"></i><h3 data-i18n="webapp_premium_manage_title">Guruhni Premium qilish</h3></div>
+                    <div id="group-premium-container"><div class="skeleton-list"></div></div>
+                </div>
+
+                <div class="panel" style="margin-top:16px;">
+                    <div class="panel-head"><i class="fa-solid fa-trophy"></i><h3 data-i18n="webapp_premium_top_title">Top premium guruhlar</h3></div>
+                    <div class="group-select-row">
+                        <select id="premium-top-lang-select"></select>
+                    </div>
+                    <div id="premium-top-container"><div class="skeleton-list"></div></div>
+                </div>
+            </section>
+
+            <!-- ===== TOURNAMENT (public) ===== -->
+            <section class="view" id="view-tournament">
+                <div class="view-head">
+                    <h2 id="tournament-title" data-i18n="webapp_nav_tournament">Reklama</h2>
+                </div>
+                <button type="button" class="turnir-center-btn" onclick="location.href='/treck-webapp/turnir/'">
+                    <span class="turnir-center-icon">🏟</span>
+                    <span class="turnir-center-texts">
+                        <span class="turnir-center-title" data-i18n="webapp_turnir_center_btn">Turnir Markazi</span>
+                        <span class="turnir-center-sub" data-i18n="webapp_turnir_center_sub">O'yinlar jadvali · Teamlar · Kapitanlar · Hakamlar</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <div class="admin-action-row" id="tournament-view-lang-row" style="display:none; margin-bottom:12px;">
+                    <select id="tournament-view-lang" title="Faqat shu yerda ko'rish uchun — o'z tilingizni o'zgartirmaydi" data-i18n-title="tournament_view_lang_title">
+                        <option value="" data-i18n="tournament_view_lang_placeholder">🔍 Qaysi tildagi reklamalarni ko'raman</option>
+                        <option value="uz">🇺🇿 O'zbekcha</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="id">🇮🇩 Indonesia</option>
+                        <option value="kk">🇰🇿 Қазақша</option>
+                        <option value="tr">🇹🇷 Türkçe</option>
+                        <option value="ko">🇰🇷 한국어</option>
+                    </select>
+                </div>
+                <div class="tournament-hero" id="tournament-hero" style="display:none;">
+                    <div class="tournament-hero-imgwrap">
+                        <img id="tournament-hero-img" src="" alt="">
+                        <video id="tournament-hero-video" src="" muted="" loop="" autoplay="" playsinline="" style="display:none;"></video>
+                        <button type="button" class="tournament-mute-btn" id="tournament-hero-mute" style="display:none;"><i class="fa-solid fa-volume-xmark"></i></button>
+                    </div>
+                    <div class="tournament-hero-body">
+                        <div class="tournament-hero-title" id="tournament-hero-title"></div>
+                        <div class="tournament-hero-text" id="tournament-hero-text"></div>
+                        <div class="tournament-hero-date" id="tournament-hero-date" style="display:none;"></div>
+                        <a href="#" target="_blank" rel="noopener" class="tournament-join-btn tournament-join-btn-inline" id="tournament-join-btn" style="display:none;">
+                            <span class="tournament-join-avatar" id="tournament-join-avatar" style="display:none;"></span>
+                            <i class="fa-brands fa-telegram"></i> <span data-i18n="tournament_join_btn">Qatnashish uchun yozing</span>
+                        </a>
+                    </div>
+                </div>
+                <p id="tournament-banner" class="tournament-banner-text"></p>
+                <h3 class="tournament-section-title" id="tournament-upcoming-title" data-i18n="tournament_nextup_badge" style="display:none;">Kelasi reklama</h3>
+                <div id="tournament-nextup-list" class="tournament-nextup-list"></div>
+                <h3 class="tournament-section-title" id="tournament-finished-title" data-i18n="tournament_status_finished" style="display:none;">Tugagan</h3>
+                <div id="tournament-finished-list" class="tournament-nextup-list"></div>
+            </section>
+
+            <section class="view" id="view-holiday">
+                <div class="view-head">
+                    <h2 data-i18n="holiday_view_title">🎉 Bayram</h2>
+                </div>
+                <div id="holiday-empty" class="inv-empty" style="display:none;" data-i18n="holiday_empty">Hozircha bayram e'lonlari yo'q</div>
+                <div id="holiday-current-list" class="tournament-nextup-list"></div>
+            </section>
+
+            <!-- ===== ADMIN PANEL ===== -->
+            <section class="view" id="view-admin">
+                <div class="view-head">
+                    <h2 data-i18n="webapp_admin_title">Admin panel</h2>
+                    <p data-i18n="webapp_admin_sub">Bot statistikasi va foydalanuvchilarni boshqarish</p>
+                </div>
+                <div class="panel" style="margin-top:16px;" id="admin-health-score-card">
+                    <div class="panel-head"><i class="fa-solid fa-heart-pulse"></i><h3 data-i18n="admin_health_title">🏆 TRECK MAFIYA Health Score</h3></div>
+                    <div id="admin-health-score-body"><div class="skeleton-list"></div></div>
+                    <p style="font-size:11px; color:var(--text-2); margin:10px 0 0;" data-i18n="admin_health_note">Har bir sub-ball mavjud ma'lumotlardan hisoblanadi: o'sish — shu hafta/oldingi hafta, ushlab qolish — D1/D7, iqtisodiyot — 7 kunlik kirim/chiqim muvozanati, o'yin faolligi — haftalik o'yinlar tendensiyasi, server — hali monitoring yo'q (100 qattiq kodlangan)</p>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-chart-simple"></i><h3 data-i18n="admin_stats_title">📊 Statistika</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="grid grid-4 admin-collapse-body" id="admin-stats-container"></div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-dice"></i><h3 data-i18n="admin_games_log_title">🎲 O'yinlar jurnali</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body" id="admin-games-log-body">
+                        <div class="seg-control" id="admin-games-log-cur">
+                            <button class="seg active" data-gcur="dollar">💵 <span data-i18n="games_cur_dollar">Dollar</span></button>
+                            <button class="seg" data-gcur="diamond">💎 <span data-i18n="games_cur_diamond">Olmos</span></button>
+                        </div>
+                        <div class="seg-control" id="admin-games-log-days" style="margin-top:8px;">
+                            <button class="seg" data-gdays="1" data-i18n="admin_games_log_d1">1 kun</button>
+                            <button class="seg active" data-gdays="7" data-i18n="admin_games_log_d7">7 kun</button>
+                            <button class="seg" data-gdays="30" data-i18n="admin_games_log_d30">30 kun</button>
+                            <button class="seg" data-gdays="365" data-i18n="admin_games_log_all">Hammasi</button>
+                        </div>
+
+                        <div class="grid grid-4" id="admin-games-log-summary" style="margin-top:12px;"></div>
+
+                        <p class="games-chest-note" id="admin-games-log-note" style="margin:10px 0 0;"></p>
+
+                        <h4 class="admin-sub" data-i18n="admin_games_log_by_game">O'yinlar kesimida</h4>
+                        <div id="admin-games-log-games" class="admin-tlist"></div>
+
+                        <h4 class="admin-sub" data-i18n="admin_games_log_losers">💸 Eng ko'p yutqazganlar — puli sizga tushgan</h4>
+                        <div id="admin-games-log-losers" class="admin-tlist"></div>
+
+                        <h4 class="admin-sub" data-i18n="admin_games_log_winners">🏆 Eng ko'p yutganlar</h4>
+                        <div id="admin-games-log-winners" class="admin-tlist"></div>
+
+                        <h4 class="admin-sub" data-i18n="admin_games_log_recent">🕒 Oxirgi harakatlar</h4>
+                        <div id="admin-games-log-recent" class="admin-tlist"></div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-chart-line"></i><h3 data-i18n="admin_economy_trend_title">📈📉 Iqtisodiyot tarixi</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body" id="admin-economy-trend-body">
+                        <div class="seg-control" id="admin-economy-trend-period">
+                            <button class="seg active" data-days="30" data-i18n="admin_economy_period_30">30 kun</button>
+                            <button class="seg" data-days="90" data-i18n="admin_economy_period_90">90 kun</button>
+                            <button class="seg" data-days="365" data-i18n="admin_economy_period_365">365 kun</button>
+                        </div>
+                        <div id="admin-economy-trend-chart" class="economy-trend-chart"></div>
+                        <div class="economy-trend-legend">
+                            <div class="economy-trend-legend-row"><span class="economy-trend-dot" style="background:var(--gold-bright);"></span>🟨 <span data-i18n="admin_stat_total_dollar">Jami dollar</span>: <b id="admin-economy-trend-total-dollar">0</b></div>
+                            <div class="economy-trend-legend-row"><span class="economy-trend-dot" style="background:var(--diamond);"></span>💎 <span data-i18n="admin_stat_total_diamond">Jami olmos</span>: <b id="admin-economy-trend-total-diamond">0</b></div>
+                        </div>
+                        <div class="economy-trend-range">
+                            <span id="admin-economy-trend-date-start">—</span>
+                            <span id="admin-economy-trend-date-end">—</span>
+                        </div>
+                        <p class="economy-trend-note" data-i18n="admin_economy_trend_note">Har bir chiziq o'z shkalasida (min-max) normallashtirilgan — mutlaq son emas, tendensiyani solishtiring</p>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-money-bill-trend-up"></i><h3 data-i18n="admin_economy_title">💹 Iqtisodiyot full</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body" id="admin-economy-body">
+                        <div class="panel" style="margin-top:4px;">
+                            <div class="panel-head"><i class="fa-solid fa-sack-dollar"></i><h3 data-i18n="admin_economy_wealth_title">💰 Boylik taqsimoti</h3></div>
+                            <div class="grid grid-4" id="admin-economy-wealth-summary"></div>
+                            <h4 style="margin:14px 0 6px; font-size:13px; color:var(--text-2);" data-i18n="admin_economy_top_dollar_title">Top 10 — dollar bo'yicha</h4>
+                            <div id="admin-economy-top-dollar" class="admin-tlist"></div>
+                            <h4 style="margin:14px 0 6px; font-size:13px; color:var(--text-2);" data-i18n="admin_economy_top_diamond_title">Top 10 — olmos bo'yicha</h4>
+                            <div id="admin-economy-top-diamond" class="admin-tlist"></div>
+                        </div>
+
+                        <div class="panel" style="margin-top:16px;">
+                            <div class="panel-head"><i class="fa-solid fa-people-group"></i><h3 data-i18n="admin_economy_groups_title">👥 Guruh balanslari</h3></div>
+                            <div id="admin-economy-groups" class="admin-tlist"></div>
+                        </div>
+
+                        <div class="panel" style="margin-top:16px;">
+                            <div class="panel-head"><i class="fa-solid fa-chart-line"></i><h3 data-i18n="admin_economy_flow_title">📈 Kunlik oqim</h3></div>
+                            <p style="font-size:11.5px; color:var(--text-2); margin:-4px 0 10px;" data-i18n="admin_economy_flow_note">Faqat shu funksiya qo'shilgan sanadan (bugun) boshlab hisoblanadi</p>
+                            <div class="seg-control" id="admin-economy-flow-period">
+                                <button class="seg active" data-days="7" data-i18n="admin_economy_period_7">7 kun</button>
+                                <button class="seg" data-days="30" data-i18n="admin_economy_period_30">30 kun</button>
+                                <button class="seg" data-days="90" data-i18n="admin_economy_period_90">90 kun</button>
+                            </div>
+                            <div id="admin-economy-flow-list" class="admin-tlist" style="margin-top:10px;"></div>
+                        </div>
+
+                        <div class="panel" style="margin-top:16px;">
+                            <div class="panel-head"><i class="fa-solid fa-cart-shopping"></i><h3 data-i18n="admin_economy_items_title">🛒 Buyum aylanmasi</h3></div>
+                            <p style="font-size:11.5px; color:var(--text-2); margin:-4px 0 10px;" data-i18n="admin_economy_flow_note">Faqat shu funksiya qo'shilgan sanadan (bugun) boshlab hisoblanadi</p>
+                            <div id="admin-economy-items" class="admin-tlist"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-filter"></i><h3 data-i18n="admin_funnel_title">🎯 Funnel</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body">
+                        <p style="font-size:11.5px; color:var(--text-2); margin:0 0 10px;" data-i18n="admin_funnel_note">"Ro'yxatdan o'tgan" va "botni ishga tushirgan" ma'lumotlar bazasida bir xil (har qanday o'zaro ta'sirda foydalanuvchi avtomatik yaratiladi), shu sabab alohida bosqich sifatida ko'rsatilmagan</p>
+                        <div id="admin-funnel-list" class="admin-tlist"></div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-masks-theater"></i><h3 data-i18n="admin_top_roles_title">🎭 Top Rollar</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body">
+                        <div id="admin-top-roles-list" class="admin-tlist"></div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-crown"></i><h3 data-i18n="admin_vip_growth_title">👑 VIP O'sishi</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body">
+                        <div class="seg-control" id="admin-vip-growth-period">
+                            <button class="seg active" data-days="30" data-i18n="admin_economy_period_30">30 kun</button>
+                            <button class="seg" data-days="90" data-i18n="admin_economy_period_90">90 kun</button>
+                            <button class="seg" data-days="365" data-i18n="admin_economy_period_365">365 kun</button>
+                        </div>
+                        <div id="admin-vip-growth-chart" class="economy-trend-chart"></div>
+                        <div class="economy-trend-range">
+                            <span id="admin-vip-growth-date-start">—</span>
+                            <span id="admin-vip-growth-date-end">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-arrow-trend-up"></i><h3 data-i18n="admin_user_growth_title">📈 Foydalanuvchilar O'sishi</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body">
+                        <div class="seg-control" id="admin-user-growth-period">
+                            <button class="seg active" data-days="30" data-i18n="admin_economy_period_30">30 kun</button>
+                            <button class="seg" data-days="90" data-i18n="admin_economy_period_90">90 kun</button>
+                            <button class="seg" data-days="365" data-i18n="admin_economy_period_365">365 kun</button>
+                        </div>
+                        <div id="admin-user-growth-chart" class="economy-trend-chart"></div>
+                        <div class="economy-trend-range">
+                            <span id="admin-user-growth-date-start">—</span>
+                            <span id="admin-user-growth-date-end">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel admin-collapsible collapsed" style="margin-top:16px;">
+                    <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-sack-dollar"></i><h3 data-i18n="admin_revenue_title">💰 Kunlik Daromad</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                    <div class="admin-collapse-body">
+                        <div class="grid grid-3" id="admin-revenue-summary"></div>
+                        <h4 style="margin:14px 0 6px; font-size:13px; color:var(--text-2);" data-i18n="admin_revenue_recent_title">So'nggi 30 kun</h4>
+                        <div id="admin-revenue-chart" class="economy-trend-chart"></div>
+                    </div>
+                </div>
+
+                <div class="seg-control" id="admin-tabs" style="margin-top:18px;">
+                    <button class="seg active" data-admin-tab="users" data-i18n="admin_tab_users">👤 Foydalanuvchilar</button>
+                    <button class="seg" data-admin-tab="groups" data-i18n="admin_tab_groups">👥 Guruhlar</button>
+                    <button class="seg" data-admin-tab="broadcast" data-i18n="admin_tab_broadcast">📢 Xabar yuborish</button>
+                    <button class="seg" data-admin-tab="tournament" data-i18n="admin_tab_tournament">📢 Reklama</button>
+                    <button class="seg" data-admin-tab="turnir" data-i18n="admin_tab_turnir">🏆 Turnir</button>
+                    <button class="seg" data-admin-tab="holiday" data-i18n="admin_tab_holiday">🎉 Bayram</button>
+                    <button class="seg" data-admin-tab="birthday" data-i18n="admin_tab_birthday">🎂 Tug'ilgan kun</button>
+                    <button class="seg" data-admin-tab="activity" data-i18n="admin_tab_activity">💳 Faoliyat</button>
+                    <button class="seg" data-admin-tab="botlar" data-i18n="admin_tab_botlar">🤖 Botlar</button>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-users">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-magnifying-glass"></i><h3 data-i18n="admin_search_btn">Qidirish</h3></div>
+                        <div class="admin-search-row" style="position:relative;">
+                            <input type="text" id="admin-search-input" data-i18n-placeholder="admin_search_placeholder" placeholder="Username yoki Telegram ID">
+                            <button class="sub-cta" id="admin-search-btn" data-i18n="admin_search_btn" style="width:auto; padding:0 22px;">Qidirish</button>
+                            <div id="admin-search-results" class="admin-support-search-results" style="display:none;"></div>
+                        </div>
+                        <div id="admin-user-result" style="display:none; margin-top:16px;">
+                            <div id="admin-user-card" class="admin-user-card"></div>
+                            <div class="admin-action-row">
+                                <input type="text" id="admin-dollar-amount" data-i18n-placeholder="admin_dollar_amount_placeholder" placeholder="Dollar miqdori" inputmode="numeric">
+                                <button class="sub-cta" id="admin-dollar-add-btn" data-i18n="admin_add_btn" style="width:auto; padding:0 18px;">➕ Qo'shish</button>
+                                <button class="sub-cta danger" id="admin-dollar-sub-btn" data-i18n="admin_sub_btn" style="width:auto; padding:0 18px;">➖ Ayirish</button>
+                            </div>
+                            <div class="admin-action-row">
+                                <input type="text" id="admin-diamond-amount" data-i18n-placeholder="admin_diamond_amount_placeholder" placeholder="Olmos miqdori" inputmode="numeric">
+                                <button class="sub-cta" id="admin-diamond-add-btn" data-i18n="admin_add_btn" style="width:auto; padding:0 18px;">➕ Qo'shish</button>
+                                <button class="sub-cta danger" id="admin-diamond-sub-btn" data-i18n="admin_sub_btn" style="width:auto; padding:0 18px;">➖ Ayirish</button>
+                            </div>
+                            <div class="admin-items-label" data-i18n="admin_inventory_label">📦 Inventar</div>
+                            <div id="admin-items-grid" class="admin-items-grid"></div>
+                            <div class="admin-action-row">
+                                <span class="admin-item-label" style="min-width:auto;"><span data-i18n="admin_geroy_level_label">🥷 Geroy darajasi:</span> <b id="admin-geroy-level-val">—</b></span>
+                                <input type="text" id="admin-geroy-level-amount" data-i18n-placeholder="admin_daraja_placeholder" placeholder="Daraja" inputmode="numeric" style="max-width:90px;">
+                                <button class="sub-cta" id="admin-geroy-level-add-btn" style="width:auto; padding:0 18px;">➕</button>
+                                <button class="sub-cta danger" id="admin-geroy-level-sub-btn" style="width:auto; padding:0 18px;">➖</button>
+                            </div>
+                            <div class="admin-action-row">
+                                <input type="text" id="admin-vip-days" data-i18n-placeholder="admin_vip_days_placeholder" placeholder="VIP kunlar soni" inputmode="numeric">
+                                <button class="sub-cta stars" id="admin-grant-vip-btn" data-i18n="admin_grant_vip_btn">VIP berish</button>
+                                <button class="sub-cta danger" id="admin-revoke-vip-btn" data-i18n="admin_revoke_vip_btn">VIP ni olib tashlash</button>
+                            </div>
+                            <div class="admin-action-row" style="position:relative;">
+                                <input type="text" id="admin-role-key" autocomplete="off" data-i18n-placeholder="admin_grant_role_placeholder" placeholder="Rol nomi (masalan: don)">
+                                <button class="sub-cta" id="admin-grant-role-btn" data-i18n="admin_grant_role_btn">Faol rol berish</button>
+                                <div id="admin-role-suggest" class="admin-role-suggest"></div>
+                            </div>
+                            <div class="admin-items-label" data-i18n="admin_tm_section_label">🏆 Turnir menejeri</div>
+                            <div id="admin-tm-status" style="font-size:12px; color:var(--text-2); margin-bottom:8px;"></div>
+                            <div class="admin-action-row">
+                                <select id="admin-tm-lang" style="flex:1;">
+                                    <option value="uz">🇺🇿 O'zbekcha</option>
+                                    <option value="ru">🇷🇺 Русский</option>
+                                    <option value="en">🇺🇸 English</option>
+                                    <option value="ar">🇸🇦 العربية</option>
+                                    <option value="id">🇮🇩 Indonesia</option>
+                                    <option value="kk">🇰🇿 Қазақша</option>
+                                    <option value="tr">🇹🇷 Türkçe</option>
+                                    <option value="ko">🇰🇷 한국어</option>
+                                </select>
+                                <button class="sub-cta" id="admin-tm-grant-btn" style="width:auto; padding:0 18px;" data-i18n="admin_tm_grant_btn">🏆 Tayinlash</button>
+                                <button class="sub-cta danger" id="admin-tm-revoke-btn" style="width:auto; padding:0 18px;" data-i18n="admin_tm_revoke_btn">Bekor qilish</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-groups" style="display:none;">
+                    <div class="search-bar" style="margin-top:16px;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="admin-groups-search" data-i18n-placeholder="admin_groups_search_placeholder" placeholder="Guruh nomini qidirish...">
+                    </div>
+                    <div class="seg-control" style="margin-top:12px;">
+                        <button type="button" class="seg active" id="admin-groups-filter-all" data-i18n="admin_groups_filter_all">Barchasi</button>
+                        <button type="button" class="seg" id="admin-groups-filter-premium" data-i18n="admin_groups_filter_premium">⭐ Premium</button>
+                    </div>
+                    <div class="group-select-row">
+                        <select id="admin-groups-lang-select"></select>
+                    </div>
+                    <div class="panel" style="margin-top:12px;">
+                        <div id="admin-groups-container"><div class="skeleton-list"></div></div>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-broadcast" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <textarea id="admin-broadcast-text" data-i18n-placeholder="admin_broadcast_placeholder" placeholder="Xabar matnini kiriting (HTML qo'llab-quvvatlanadi)..." rows="6"></textarea>
+                        <button class="sub-cta stars" id="admin-broadcast-btn" data-i18n="admin_broadcast_btn" style="margin-top:12px;">Hammaga yuborish</button>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-tournament" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-bullhorn"></i><h3 id="adm-t-form-title" data-i18n="tournament_new_btn">➕ Yangi reklama</h3></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-t-title" data-i18n-placeholder="tournament_title_placeholder" placeholder="Reklama nomi">
+                        </div>
+                        <div class="admin-action-row adm-t-color-strip" id="adm-t-color-strip">
+                            <button type="button" class="adm-t-color-btn" data-color-name="oq" style="background:#e8e8e8;" title="Oddiy (rangsiz)" data-i18n-title="color_oq"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="qizil" style="background:#f87171;" title="Qizil" data-i18n-title="color_qizil"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="pushti" style="background:#f472b6;" title="Pushti" data-i18n-title="color_pushti"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="binafsha" style="background:#c084fc;" title="Binafsha" data-i18n-title="color_binafsha"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="siyoh" style="background:#818cf8;" title="Siyohrang" data-i18n-title="color_siyoh"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="moviy" style="background:#60a5fa;" title="Moviy" data-i18n-title="color_moviy"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="osmon" style="background:#38bdf8;" title="Osmon rang" data-i18n-title="color_osmon"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="zumrad" style="background:#2dd4bf;" title="Zumrad" data-i18n-title="color_zumrad"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="yashil" style="background:#4ade80;" title="Yashil" data-i18n-title="color_yashil"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="limon" style="background:#a3e635;" title="Limon" data-i18n-title="color_limon"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="sariq" style="background:#facc15;" title="Sariq" data-i18n-title="color_sariq"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="oltin" style="background:#fbbf24;" title="Oltin" data-i18n-title="color_oltin"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="apelsin" style="background:#fb923c;" title="To'q sariq" data-i18n-title="color_apelsin"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="jigar" style="background:#d4a373;" title="Jigarrang" data-i18n-title="color_jigar"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="kulrang" style="background:#cbd5e1;" title="Kulrang" data-i18n-title="color_kulrang"></button>
+                        </div>
+                        <div class="admin-action-row adm-t-size-strip" id="adm-t-size-strip">
+                            <button type="button" class="adm-t-size-btn" data-size-name="normal" style="font-size:13px;" title="Oddiy" data-i18n-title="size_normal">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="kichik" style="font-size:11px;" title="Kichik" data-i18n-title="size_kichik">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="katta" style="font-size:16px;" title="Katta" data-i18n-title="size_katta">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="jkatta" style="font-size:19px;" title="Juda katta" data-i18n-title="size_jkatta">A</button>
+                        </div>
+                        <div class="admin-action-row adm-t-emoji-strip" id="adm-t-emoji-strip">
+                            <button type="button" class="adm-t-emoji-btn">🏆</button>
+                            <button type="button" class="adm-t-emoji-btn">🎉</button>
+                            <button type="button" class="adm-t-emoji-btn">🔥</button>
+                            <button type="button" class="adm-t-emoji-btn">💎</button>
+                            <button type="button" class="adm-t-emoji-btn">👑</button>
+                            <button type="button" class="adm-t-emoji-btn">⭐️</button>
+                            <button type="button" class="adm-t-emoji-btn">🎁</button>
+                            <button type="button" class="adm-t-emoji-btn">📢</button>
+                            <button type="button" class="adm-t-emoji-btn">✅</button>
+                            <button type="button" class="adm-t-emoji-btn">❌</button>
+                            <button type="button" class="adm-t-emoji-btn">🕐</button>
+                            <button type="button" class="adm-t-emoji-btn">📅</button>
+                            <button type="button" class="adm-t-emoji-btn">💰</button>
+                            <button type="button" class="adm-t-emoji-btn">🎯</button>
+                            <button type="button" class="adm-t-emoji-btn">⚔️</button>
+                            <button type="button" class="adm-t-emoji-btn">🛡️</button>
+                            <button type="button" class="adm-t-emoji-btn">🎭</button>
+                            <button type="button" class="adm-t-emoji-btn">💥</button>
+                            <button type="button" class="adm-t-emoji-btn">🚀</button>
+                            <button type="button" class="adm-t-emoji-btn">🎮</button>
+                        </div>
+                        <div class="admin-action-row">
+                            <textarea id="adm-t-banner" data-i18n-placeholder="tournament_banner_placeholder" placeholder="Reklama matni (istalgancha uzun, emoji bilan yozishingiz mumkin)" rows="6"></textarea>
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-t-event-date" data-i18n-placeholder="tournament_event_date_placeholder" placeholder="Sana va vaqt (masalan: 15-iyul, 19:00)">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-t-contact-username" data-i18n-placeholder="tournament_contact_username_placeholder" placeholder="Qatnashish uchun username (masalan: username, @siz)">
+                        </div>
+                        <div id="adm-t-contact-preview" class="admin-user-card" style="display:none; margin-bottom:12px;"></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-t-contact-btn-text" data-i18n-placeholder="tournament_contact_btn_text_placeholder" placeholder="Tugma matni (bo'sh — standart: Qatnashish uchun yozing)">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-t-banner-image">
+                            <button class="sub-cta" id="adm-t-upload-btn" type="button" data-i18n="tournament_upload_btn">🖼 Rasm yuklash</button>
+                            <input type="file" id="adm-t-upload-input" accept="image/*" style="display:none;">
+                            <img id="adm-t-banner-preview" src="" alt="" style="display:none; height:44px; border-radius:8px; object-fit:cover;">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-t-banner-images">
+                            <button class="sub-cta" id="adm-t-upload-extra-btn" type="button" data-i18n="tournament_upload_extra_btn">🖼➕ Slayd rasmlarini qo'shish</button>
+                            <input type="file" id="adm-t-upload-extra-input" accept="image/*" multiple="" style="display:none;">
+                        </div>
+                        <div id="adm-t-extra-preview-list" class="admin-tlist"></div>
+                        <div class="admin-action-row">
+                            <select id="adm-t-lang">
+                                <option value="" data-i18n="tournament_lang_all_opt">🌐 Barcha tillar</option>
+                                <option value="uz">🇺🇿 O'zbekcha</option>
+                                <option value="ru">🇷🇺 Русский</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="ar">🇸🇦 العربية</option>
+                                <option value="id">🇮🇩 Indonesia</option>
+                                <option value="kk">🇰🇿 Қазақша</option>
+                                <option value="tr">🇹🇷 Türkçe</option>
+                                <option value="ko">🇰🇷 한국어</option>
+                            </select>
+                        </div>
+                        <div class="admin-action-row">
+                            <select id="adm-t-status">
+                                <option value="upcoming" data-i18n="tournament_status_upcoming">Kutilmoqda</option>
+                                <option value="active" data-i18n="tournament_status_active_opt">Faol (ko'rsatilmoqda)</option>
+                                <option value="finished" data-i18n="tournament_status_finished">Tugadi</option>
+                            </select>
+                        </div>
+                        <div id="adm-t-winner-row" style="display:none;">
+                            <div class="admin-action-row">
+                                <input type="text" id="adm-t-winner-name" data-i18n-placeholder="tournament_winner_name_placeholder" placeholder="G'olib ismi">
+                                <input type="text" id="adm-t-winner-team" data-i18n-placeholder="tournament_winner_team_placeholder" placeholder="G'olib jamoasi">
+                            </div>
+                            <div class="admin-action-row">
+                                <input type="text" id="adm-t-winner-uid" data-i18n-placeholder="tournament_winner_uid_placeholder" placeholder="G'olibning Telegram ID (ixtiyoriy, rasmi uchun)" inputmode="numeric">
+                            </div>
+                        </div>
+                        <div class="admin-action-row">
+                            <button class="sub-cta" id="adm-t-info-save-btn" data-i18n="admin_action_save">Saqlash</button>
+                            <button class="sub-cta stars" id="adm-t-preview-btn" data-i18n="tournament_preview_btn">👁 Ko'rish</button>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-list"></i><h3 data-i18n="tournament_list_title">Reklamalar ro'yxati</h3></div>
+                        <div id="adm-t-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-t-new-btn" style="margin-top:10px;" data-i18n="tournament_new_btn">➕ Yangi reklama</button>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-user-tie"></i><h3 data-i18n="admin_tm_managers_title">🏆 Tayinlangan turnir menejerlari</h3></div>
+                        <div id="adm-tm-managers-list" class="admin-tlist"></div>
+                    </div>
+
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-turnir" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-trophy"></i><h3 id="adm-tr-form-title" data-i18n="admin_tournament_new_title">➕ Yangi turnir</h3></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-tr-title" data-i18n-placeholder="admin_tr_title_placeholder" placeholder="Turnir nomi">
+                        </div>
+                        <div class="admin-action-row adm-t-color-strip" id="adm-tr-color-strip" data-textarea="adm-tr-banner">
+                            <button type="button" class="adm-t-color-btn" data-color-name="oq" style="background:#e8e8e8;" title="Oddiy (rangsiz)" data-i18n-title="color_oq"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="qizil" style="background:#f87171;" title="Qizil" data-i18n-title="color_qizil"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="pushti" style="background:#f472b6;" title="Pushti" data-i18n-title="color_pushti"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="binafsha" style="background:#c084fc;" title="Binafsha" data-i18n-title="color_binafsha"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="siyoh" style="background:#818cf8;" title="Siyohrang" data-i18n-title="color_siyoh"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="moviy" style="background:#60a5fa;" title="Moviy" data-i18n-title="color_moviy"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="osmon" style="background:#38bdf8;" title="Osmon rang" data-i18n-title="color_osmon"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="zumrad" style="background:#2dd4bf;" title="Zumrad" data-i18n-title="color_zumrad"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="yashil" style="background:#4ade80;" title="Yashil" data-i18n-title="color_yashil"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="limon" style="background:#a3e635;" title="Limon" data-i18n-title="color_limon"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="sariq" style="background:#facc15;" title="Sariq" data-i18n-title="color_sariq"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="oltin" style="background:#fbbf24;" title="Oltin" data-i18n-title="color_oltin"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="apelsin" style="background:#fb923c;" title="To'q sariq" data-i18n-title="color_apelsin"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="jigar" style="background:#d4a373;" title="Jigarrang" data-i18n-title="color_jigar"></button>
+                            <button type="button" class="adm-t-color-btn" data-color-name="kulrang" style="background:#cbd5e1;" title="Kulrang" data-i18n-title="color_kulrang"></button>
+                        </div>
+                        <div class="admin-action-row adm-t-size-strip" id="adm-tr-size-strip" data-textarea="adm-tr-banner">
+                            <button type="button" class="adm-t-size-btn" data-size-name="normal" style="font-size:13px;" title="Oddiy" data-i18n-title="size_normal">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="kichik" style="font-size:11px;" title="Kichik" data-i18n-title="size_kichik">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="katta" style="font-size:16px;" title="Katta" data-i18n-title="size_katta">A</button>
+                            <button type="button" class="adm-t-size-btn" data-size-name="jkatta" style="font-size:19px;" title="Juda katta" data-i18n-title="size_jkatta">A</button>
+                        </div>
+                        <div class="admin-action-row adm-t-emoji-strip" id="adm-tr-emoji-strip" data-textarea="adm-tr-banner">
+                            <button type="button" class="adm-t-emoji-btn">🏆</button>
+                            <button type="button" class="adm-t-emoji-btn">🎉</button>
+                            <button type="button" class="adm-t-emoji-btn">🔥</button>
+                            <button type="button" class="adm-t-emoji-btn">💎</button>
+                            <button type="button" class="adm-t-emoji-btn">👑</button>
+                            <button type="button" class="adm-t-emoji-btn">⭐️</button>
+                            <button type="button" class="adm-t-emoji-btn">🎁</button>
+                            <button type="button" class="adm-t-emoji-btn">📢</button>
+                            <button type="button" class="adm-t-emoji-btn">✅</button>
+                            <button type="button" class="adm-t-emoji-btn">❌</button>
+                            <button type="button" class="adm-t-emoji-btn">🕐</button>
+                            <button type="button" class="adm-t-emoji-btn">📅</button>
+                            <button type="button" class="adm-t-emoji-btn">💰</button>
+                            <button type="button" class="adm-t-emoji-btn">🎯</button>
+                            <button type="button" class="adm-t-emoji-btn">⚔️</button>
+                            <button type="button" class="adm-t-emoji-btn">🛡️</button>
+                            <button type="button" class="adm-t-emoji-btn">🎭</button>
+                            <button type="button" class="adm-t-emoji-btn">💥</button>
+                            <button type="button" class="adm-t-emoji-btn">🚀</button>
+                            <button type="button" class="adm-t-emoji-btn">🎮</button>
+                        </div>
+                        <div class="admin-action-row">
+                            <textarea id="adm-tr-banner" data-i18n-placeholder="admin_tr_banner_placeholder" placeholder="Turnir haqida matn (istalgancha uzun, emoji bilan yozishingiz mumkin)" rows="6"></textarea>
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-tr-event-date" data-i18n-placeholder="tournament_event_date_placeholder" placeholder="Sana va vaqt (masalan: 15-iyul, 19:00)">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-tr-contact-username" data-i18n-placeholder="tournament_contact_username_placeholder" placeholder="Qatnashish uchun username (masalan: username, @siz)">
+                        </div>
+                        <div id="adm-tr-contact-preview" class="admin-user-card" style="display:none; margin-bottom:12px;"></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-tr-contact-btn-text" data-i18n-placeholder="tournament_contact_btn_text_placeholder" placeholder="Tugma matni (bo'sh — standart: Qatnashish uchun yozing)">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-tr-banner-image">
+                            <button class="sub-cta" id="adm-tr-upload-btn" type="button" data-i18n="tournament_upload_btn">🖼 Rasm yuklash</button>
+                            <input type="file" id="adm-tr-upload-input" accept="image/*" style="display:none;">
+                            <img id="adm-tr-banner-preview" src="" alt="" style="display:none; height:44px; border-radius:8px; object-fit:cover;">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-tr-banner-images">
+                            <button class="sub-cta" id="adm-tr-upload-extra-btn" type="button" data-i18n="tournament_upload_extra_btn">🖼➕ Slayd rasmlarini qo'shish</button>
+                            <input type="file" id="adm-tr-upload-extra-input" accept="image/*" multiple="" style="display:none;">
+                        </div>
+                        <div id="adm-tr-extra-preview-list" class="admin-tlist"></div>
+                        <div class="admin-action-row">
+                            <select id="adm-tr-lang">
+                                <option value="" data-i18n="tournament_lang_all_opt">🌐 Barcha tillar</option>
+                                <option value="uz">🇺🇿 O'zbekcha</option>
+                                <option value="ru">🇷🇺 Русский</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="ar">🇸🇦 العربية</option>
+                                <option value="id">🇮🇩 Indonesia</option>
+                                <option value="kk">🇰🇿 Қазақша</option>
+                                <option value="tr">🇹🇷 Türkçe</option>
+                                <option value="ko">🇰🇷 한국어</option>
+                            </select>
+                        </div>
+                        <div class="admin-action-row">
+                            <select id="adm-tr-status">
+                                <option value="upcoming" data-i18n="tournament_status_upcoming">Kutilmoqda</option>
+                                <option value="active" data-i18n="tournament_status_active_opt">Faol (ko'rsatilmoqda)</option>
+                                <option value="finished" data-i18n="tournament_status_finished">Tugadi</option>
+                            </select>
+                        </div>
+                        <div id="adm-tr-winner-row" style="display:none;">
+                            <div class="admin-action-row">
+                                <input type="text" id="adm-tr-winner-name" data-i18n-placeholder="tournament_winner_name_placeholder" placeholder="G'olib ismi">
+                                <input type="text" id="adm-tr-winner-team" data-i18n-placeholder="tournament_winner_team_placeholder" placeholder="G'olib jamoasi">
+                            </div>
+                            <div class="admin-action-row">
+                                <input type="text" id="adm-tr-winner-uid" data-i18n-placeholder="tournament_winner_uid_placeholder" placeholder="G'olibning Telegram ID (ixtiyoriy, rasmi uchun)" inputmode="numeric">
+                            </div>
+                        </div>
+                        <div class="admin-action-row">
+                            <button class="sub-cta" id="adm-tr-info-save-btn" data-i18n="admin_action_save">Saqlash</button>
+                            <button class="sub-cta stars" id="adm-tr-preview-btn" data-i18n="tournament_preview_btn">👁 Ko'rish</button>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-list"></i><h3 data-i18n="admin_tr_list_title">Turnirlar ro'yxati</h3></div>
+                        <div id="adm-tr-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-tr-new-btn" style="margin-top:10px;" data-i18n="admin_tournament_new_title">➕ Yangi turnir</button>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-holiday" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-gifts"></i><h3 id="adm-h-form-title" data-i18n="admin_holiday_new_title">➕ Yangi bayram</h3></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-h-title" data-i18n-placeholder="admin_h_title_placeholder" placeholder="Bayram nomi (masalan: Navro'z bayrami)">
+                        </div>
+                        <div class="admin-action-row adm-t-emoji-strip" id="adm-h-emoji-strip" data-textarea="adm-h-banner">
+                            <button type="button" class="adm-t-emoji-btn">🎉</button>
+                            <button type="button" class="adm-t-emoji-btn">🎊</button>
+                            <button type="button" class="adm-t-emoji-btn">🎁</button>
+                            <button type="button" class="adm-t-emoji-btn">🌸</button>
+                            <button type="button" class="adm-t-emoji-btn">🎆</button>
+                            <button type="button" class="adm-t-emoji-btn">✨</button>
+                            <button type="button" class="adm-t-emoji-btn">🕌</button>
+                            <button type="button" class="adm-t-emoji-btn">🌙</button>
+                            <button type="button" class="adm-t-emoji-btn">🎄</button>
+                            <button type="button" class="adm-t-emoji-btn">❤️</button>
+                        </div>
+                        <div class="admin-action-row">
+                            <textarea id="adm-h-banner" data-i18n-placeholder="admin_h_banner_placeholder" placeholder="Tabrik matni (istalgancha uzun, emoji bilan yozishingiz mumkin)" rows="6"></textarea>
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-h-event-date" data-i18n-placeholder="admin_h_event_date_placeholder" placeholder="Sana va vaqt, Toshkent vaqti bilan (masalan: 21-mart, 09:00)">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-h-banner-image">
+                            <button class="sub-cta" id="adm-h-upload-btn" type="button" data-i18n="tournament_upload_btn">🖼 Rasm yuklash</button>
+                            <input type="file" id="adm-h-upload-input" accept="image/*" style="display:none;">
+                            <img id="adm-h-banner-preview" src="" alt="" style="display:none; height:44px; border-radius:8px; object-fit:cover;">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-h-banner-images">
+                            <button class="sub-cta" id="adm-h-upload-extra-btn" type="button" data-i18n="tournament_upload_extra_btn">🖼➕ Slayd rasmlarini qo'shish</button>
+                            <input type="file" id="adm-h-upload-extra-input" accept="image/*" multiple="" style="display:none;">
+                        </div>
+                        <div id="adm-h-extra-preview-list" class="admin-tlist"></div>
+                        <div class="admin-action-row">
+                            <select id="adm-h-lang">
+                                <option value="" data-i18n="tournament_lang_all_opt">🌐 Barcha tillar</option>
+                                <option value="uz">🇺🇿 O'zbekcha</option>
+                                <option value="ru">🇷🇺 Русский</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="ar">🇸🇦 العربية</option>
+                                <option value="id">🇮🇩 Indonesia</option>
+                                <option value="kk">🇰🇿 Қазақша</option>
+                                <option value="tr">🇹🇷 Türkçe</option>
+                                <option value="ko">🇰🇷 한국어</option>
+                            </select>
+                        </div>
+                        <div class="admin-action-row">
+                            <select id="adm-h-status">
+                                <option value="upcoming" data-i18n="tournament_status_upcoming">Kutilmoqda</option>
+                                <option value="active" data-i18n="tournament_status_active_opt">Faol (ko'rsatilmoqda)</option>
+                                <option value="finished" data-i18n="tournament_status_finished">Tugadi</option>
+                            </select>
+                        </div>
+                        <div class="admin-action-row">
+                            <button class="sub-cta" id="adm-h-save-btn" data-i18n="admin_action_save">Saqlash</button>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-list"></i><h3 data-i18n="admin_h_list_title">Bayramlar ro'yxati</h3></div>
+                        <div id="adm-h-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-h-new-btn" style="margin-top:10px;" data-i18n="admin_holiday_new_title">➕ Yangi bayram</button>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-birthday" style="display:none;">
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-cake-candles"></i><h3 data-i18n="admin_bd_today_title">🎂 Bugungi tug'ilgan kunlar</h3></div>
+                        <div id="admin-birthdays-list" class="admin-tlist"></div>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-gift"></i><h3 id="adm-bd-form-title" data-i18n="admin_birthday_new_title">➕ Yangi shaxsiy tabrik</h3></div>
+                        <div id="adm-bd-target-selected" class="admin-user-card" style="display:none; margin-bottom:12px;"></div>
+                        <input type="hidden" id="adm-bd-target-user-id">
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-bd-target-query" data-i18n-placeholder="admin_bd_target_query_placeholder" placeholder="Kimga? ID, username yoki ism bo'yicha qidiring">
+                            <button class="sub-cta" id="adm-bd-target-search-btn" type="button">🔍</button>
+                        </div>
+                        <div id="adm-bd-target-results" class="admin-tlist" style="display:none;"></div>
+                        <div class="admin-action-row">
+                            <input type="text" id="adm-bd-title" data-i18n-placeholder="admin_bd_title_placeholder" placeholder="Tabrik nomi (masalan: Tug'ilgan kun tabrigi)">
+                        </div>
+                        <div class="admin-action-row adm-t-emoji-strip" id="adm-bd-emoji-strip" data-textarea="adm-bd-banner">
+                            <button type="button" class="adm-t-emoji-btn">🎂</button>
+                            <button type="button" class="adm-t-emoji-btn">🎉</button>
+                            <button type="button" class="adm-t-emoji-btn">🎁</button>
+                            <button type="button" class="adm-t-emoji-btn">🥳</button>
+                            <button type="button" class="adm-t-emoji-btn">🎈</button>
+                            <button type="button" class="adm-t-emoji-btn">✨</button>
+                            <button type="button" class="adm-t-emoji-btn">❤️</button>
+                            <button type="button" class="adm-t-emoji-btn">👑</button>
+                        </div>
+                        <div class="admin-action-row">
+                            <textarea id="adm-bd-banner" data-i18n-placeholder="admin_h_banner_placeholder" placeholder="Tabrik matni (istalgancha uzun, emoji bilan yozishingiz mumkin)" rows="6"></textarea>
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-bd-banner-image">
+                            <button class="sub-cta" id="adm-bd-upload-btn" type="button" data-i18n="tournament_upload_btn">🖼 Rasm yuklash</button>
+                            <input type="file" id="adm-bd-upload-input" accept="image/*" style="display:none;">
+                            <img id="adm-bd-banner-preview" src="" alt="" style="display:none; height:44px; border-radius:8px; object-fit:cover;">
+                        </div>
+                        <div class="admin-action-row">
+                            <input type="hidden" id="adm-bd-banner-images">
+                            <button class="sub-cta" id="adm-bd-upload-extra-btn" type="button" data-i18n="tournament_upload_extra_btn">🖼➕ Slayd rasmlarini qo'shish</button>
+                            <input type="file" id="adm-bd-upload-extra-input" accept="image/*" multiple="" style="display:none;">
+                        </div>
+                        <div id="adm-bd-extra-preview-list" class="admin-tlist"></div>
+                        <div class="admin-action-row">
+                            <select id="adm-bd-status">
+                                <option value="active" data-i18n="tournament_status_active_opt">Faol (ko'rsatilmoqda)</option>
+                                <option value="finished" data-i18n="admin_bd_status_hide">Tugadi (yashirish)</option>
+                            </select>
+                        </div>
+                        <div class="admin-action-row">
+                            <button class="sub-cta" id="adm-bd-save-btn" data-i18n="admin_action_save">Saqlash</button>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-list"></i><h3 data-i18n="admin_bd_list_title">Shaxsiy tabriklar ro'yxati</h3></div>
+                        <div id="adm-bd-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-bd-new-btn" style="margin-top:10px;" data-i18n="admin_birthday_new_title">➕ Yangi shaxsiy tabrik</button>
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="admin-tab-activity" style="display:none;">
+                    <div class="panel admin-collapsible" style="margin-top:16px;">
+                        <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-star"></i><h3 data-i18n="admin_activity_stars_title">⭐ So'nggi Stars xaridlar</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                        <div id="admin-purchases-list" class="admin-tlist admin-collapse-body"></div>
+                    </div>
+                    <div class="panel admin-collapsible" style="margin-top:16px;">
+                        <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-gift"></i><h3 data-i18n="admin_activity_daily_claims_title">🎁 Bugun kunlik mukofot olganlar</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                        <div id="admin-daily-claims-list" class="admin-tlist admin-collapse-body"></div>
+                    </div>
+                    <div class="panel admin-collapsible" style="margin-top:16px;">
+                        <div class="panel-head admin-collapse-toggle"><i class="fa-solid fa-user-shield"></i><h3 data-i18n="admin_activity_admins_title">🛠 Adminlar faoliyati</h3><i class="fa-solid fa-chevron-down admin-collapse-arrow"></i></div>
+                        <div id="admin-gives-list" class="admin-tlist admin-collapse-body"></div>
+                    </div>
+                </div>
+
+                <!-- ===== ADMIN: BIZNING BOTLAR (owners + bots) ===== -->
+                <div class="admin-tab-panel" id="admin-tab-botlar" style="display:none;">
+                    <!-- Botlar -->
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-robot"></i><h3 data-i18n="admin_bots_bots_title">🤖 Botlar</h3></div>
+                        <div id="adm-bot-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-bot-new-btn" style="margin-top:10px;" data-i18n="admin_bots_bot_new">➕ Yangi bot</button>
+                    </div>
+
+                    <!-- Odamlar (owners) -->
+                    <div class="panel" style="margin-top:16px;">
+                        <div class="panel-head"><i class="fa-solid fa-users"></i><h3 data-i18n="admin_bots_owners_title">👥 Jamoa a'zolari</h3></div>
+                        <div id="adm-owner-list" class="admin-tlist"></div>
+                        <button class="sub-cta" id="adm-owner-new-btn" style="margin-top:10px;" data-i18n="admin_bots_owner_new">➕ Yangi a'zo</button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ===== ADMIN SUPPORT (alohida menyu) ===== -->
+            <section class="view" id="view-admin-support">
+                <div class="view-head">
+                    <h2 data-i18n="admin_support_view_title">🆘 Support</h2>
+                    <p data-i18n="admin_support_view_subtitle">Foydalanuvchilar bilan yozishmalar</p>
+                </div>
+                <div class="seg-control support-seg" id="admin-support-tabs">
+                    <button class="seg active" data-goto-support="" data-i18n="webapp_nav_support">Yordam</button>
+                    <button class="seg " data-goto-gchat="" data-i18n="gchat_nav_label">Global chat</button>
+                </div>
+
+                <div class="panel" style="margin-top:16px;" id="admin-support-list-panel">
+                    <div class="panel-head"><i class="fa-solid fa-headset"></i><h3 data-i18n="admin_support_convos_title">🆘 Support suhbatlari</h3></div>
+                    <div class="admin-support-search-row" style="position:relative;">
+                        <input type="text" id="admin-support-search-input" data-i18n-placeholder="admin_support_search_placeholder" placeholder="ID, @username yoki ism-familiya bo'yicha topib, birinchi yozing...">
+                        <button class="sub-cta" id="admin-support-search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <div id="admin-support-search-results" class="admin-support-search-results" style="display:none;"></div>
+                    </div>
+                    <div id="admin-support-list" class="admin-support-list"></div>
+                </div>
+
+                <!-- Operatorlar: FAQAT bosh adminga ko'rinadi (is_admin), operatorning
+                     o'ziga emas — shuning uchun display:none va JS'da ochiladi. -->
+                <div class="panel" style="margin-top:16px; display:none;" id="admin-operators-panel">
+                    <div class="panel-head"><i class="fa-solid fa-user-shield"></i><h3 data-i18n="admin_operators_title">🎧 Support operatorlari</h3></div>
+                    <p style="font-size:12.5px; color:var(--text-2); margin:-6px 0 12px;" data-i18n="admin_operators_desc">Operator faqat shu Support suhbatlarini ko'radi va javob bera oladi. Olmos, iqtisod va boshqa admin bo'limlariga kira olmaydi.</p>
+                    <div class="admin-support-search-row" style="position:relative;">
+                        <input type="text" id="admin-operator-search-input" data-i18n-placeholder="admin_operators_search_placeholder" placeholder="ID, @username yoki ism bo'yicha topib qo'shing...">
+                        <button class="sub-cta" id="admin-operator-search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <div id="admin-operator-search-results" class="admin-support-search-results" style="display:none;"></div>
+                    </div>
+                    <div id="admin-operators-list" class="admin-support-list"></div>
+                </div>
+
+                <div class="panel support-chat-panel" style="margin-top:16px; display:none;" id="admin-support-thread-panel">
+                    <div style="padding:14px 14px 0; display:flex; align-items:center; justify-content:space-between;">
+                        <div class="admin-support-thread-back" id="admin-support-back-btn"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="admin_support_back_btn">Orqaga</span></div>
+                        <button class="support-photo-btn" id="admin-support-delete-btn" type="button" title="Suhbatni o'chirish" data-i18n-title="admin_support_delete_title"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                    <div class="admin-support-customer-card" id="admin-support-customer-card"></div>
+                    <div id="admin-support-thread-messages" class="support-chat-messages"></div>
+                    <div class="support-chat-input-row">
+                        <button class="support-photo-btn" id="admin-support-photo-btn" type="button"><i class="fa-solid fa-image"></i></button>
+                        <input type="file" id="admin-support-photo-input" accept="image/*" style="display:none;">
+                        <textarea id="admin-support-reply-input" rows="1" data-i18n-placeholder="admin_support_reply_placeholder" placeholder="O'zbekcha javob yozing..."></textarea>
+                        <button class="sub-cta" id="admin-support-reply-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="stats-card-overlay" id="stats-card-overlay" style="display:none;">
+        <div class="stats-card-sheet">
+            <button type="button" class="stats-card-close" id="stats-card-close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="stats-card-body" id="stats-card-body">
+                <div class="stats-card-loading" id="stats-card-loading">
+                    <div class="spinner"></div>
+                    <span data-i18n="stats_card_loading">Kartochka tayyorlanmoqda...</span>
+                </div>
+                <img class="stats-card-img" id="stats-card-img" style="display:none;" alt="">
+            </div>
+            <button type="button" class="sub-cta stats-card-share-cta" id="stats-card-share-cta" style="display:none;" data-i18n="stats_card_share_btn">📤 Story'ga ulashish</button>
+        </div>
+    </div>
+
+    <script src="js/lightweight-charts.js"></script>
+    <script src="js/treck-config.js"></script>
+    <script src="js/index.js"></script>
+
+
+</body></html>
