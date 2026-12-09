@@ -1,0 +1,4 @@
+/* Independent TRECK MAFIYA brand; existing dashboard layout unchanged. */
+.treck-brand{display:flex;align-items:center;gap:10px;padding:12px 10px;margin-bottom:10px;border-bottom:1px solid rgba(173,86,255,.25);color:#e9d4ff;font-family:Orbitron,sans-serif;letter-spacing:.045em;font-size:13px;line-height:1.3;}
+.treck-brand img{width:44px;height:44px;border-radius:50%;object-fit:contain;flex-shrink:0;}
+@media(max-width:480px){.treck-brand img{width:36px;height:36px}.treck-brand{font-size:12px}}
