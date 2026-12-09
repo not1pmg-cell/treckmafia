@@ -243,6 +243,12 @@ async def route_api(route:str,request:Request):
         if BOT_DB and route in ('premium_groups_top','global_overview','achievements','history'):
             return legacy_read(route,uid,p,c)
         if route=='geroy_status' and BOT_DB: return shared_hero(uid)
+        if route=='games_state' and BOT_DB:
+            account,_=bot_account(uid)
+            return ok(balance={'dollar':int(account.get('dollar') or 0),'diamond':int(account.get('olmos') or 0)},rounds={},duels=[],chests=[],limits={},guess={},single={},play_enabled=False)
+        if route=='exchange_rates' and BOT_DB:
+            with bot_db() as legacy:
+                return ok(sell=legacy_setting(legacy,'rate_o2d',1000),buy=legacy_setting(legacy,'rate_d2o',1500),exchange_enabled=False)
         if route=='set_lang':
             # Only Uzbek labels extracted from the HTML are available.
             if p.get('lang')!='uz': raise ApiError(400,'language_not_available')
