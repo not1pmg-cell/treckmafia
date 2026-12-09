@@ -5,6 +5,13 @@ async function api(route,p={}){
   const r=await fetch("/treck-webapp/api/"+route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...p,initData:init})});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"request_failed");return d;
 }
+const market=document.getElementById("view-nft-market");
+if(market){
+ const note=document.createElement("p");note.style.cssText="margin:10px;padding:12px;background:#30243c;color:#fff;border-radius:10px";
+ note.textContent="NFT inventari holati tekshirilmoqda…";
+ market.prepend(note);
+ api("catalog_status").then(d=>{note.textContent=d.configured?"NFT katalogi ulangan.":"NFT inventari hali ulanmagan. Xaridlar mavjud emas.";}).catch(()=>{note.textContent="NFT serverini tekshirib bo‘lmadi.";});
+}
 const lobby=document.getElementById("games-lobby");
 if(lobby){
  const section=document.createElement("section");section.style.cssText="padding:14px;margin:12px 0;border:1px solid #59416e;border-radius:16px;background:#201829;color:#fff";
