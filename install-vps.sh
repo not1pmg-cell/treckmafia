@@ -23,12 +23,22 @@ EXEC=$(systemctl show "$SERVICE" -p ExecStart --value)
 read -rp "Existing database path [$BOTDIR/sherif_mafia.db]: " DB
 DB=${DB:-$BOTDIR/sherif_mafia.db}
 [[ "$DB" = /* && -f "$DB" && "$DB" != *$'\n'* && "$DB" != *'"'* && "$DB" != *'\'* ]] || { echo 'Existing database not found or path invalid. No reset performed.'; exit 1; }
+DB_USER=$(stat -c '%U' "$DB")
+[[ "$DB_USER" != root && "$DB_USER" != UNKNOWN ]] || { echo 'Original DB must have a non-root service owner; inspect manually.'; exit 1; }
+runuser -u "$DB_USER" -- python3 - "$DB" <<'PY'
+import sqlite3,sys
+from pathlib import Path
+with sqlite3.connect(Path(sys.argv[1]).resolve().as_uri()+'?mode=ro',uri=True) as c:
+    c.execute('SELECT user_id,dollar,olmos,total_games,wins,protections,toggles FROM users LIMIT 1')
+PY
 # Never replace an existing deployment or virtual host automatically.
 [[ ! -e "$APP" && ! -e /etc/systemd/system/treck-mafiya-web.service && ! -e /etc/nginx/sites-available/treck-mafiya && ! -e /etc/nginx/sites-enabled/treck-mafiya && ! -e /etc/systemd/system/mafiabot.service.d/90-treck-miniapp.conf ]] || { echo 'Existing TRECK deployment detected; inspect before reinstall.'; exit 1; }
 if command -v ss >/dev/null && ss -Hlt "sport = :$PORT" | grep -q .; then echo "Port $PORT is busy"; exit 1; fi
 getent ahosts "$DOMAIN" >/dev/null || { echo 'DNS missing: point the domain to your VPS first.'; exit 1; }
-apt-get update
-apt-get install -y python3-venv nginx certbot python3-certbot-nginx curl
+if ! command -v certbot >/dev/null || ! command -v nginx >/dev/null || ! command -v curl >/dev/null; then
+    apt-get update -o Acquire::Retries=3
+    NEEDRESTART_MODE=l apt-get install -y python3-venv nginx certbot python3-certbot-nginx curl
+fi
 nginx -t
 if nginx -T 2>&1 | grep -E '^[[:space:]]*server_name[[:space:]]' | grep -Fq "$DOMAIN"; then echo 'Domain already configured in nginx; refusing to overwrite.'; exit 1; fi
 install -d -m 755 "$APP"
@@ -38,7 +48,7 @@ python3 -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -r "$APP/requirements.txt"
 chmod -R a+rX "$APP/.venv"
 install -d -m 700 /etc/treck-mafiya
-printf 'BOT_TOKEN=%s\nADMIN_IDS=%s\nTRECK_DB=/var/lib/treck-mafiya/treck.sqlite3\n' "$BOT_TOKEN" "$OWNER_ID" >/etc/treck-mafiya/web.env
+printf 'BOT_TOKEN=%s\nADMIN_IDS=%s\nTRECK_DB=/var/lib/treck-mafiya/treck.sqlite3\nMAFIA_DB_PATH="%s"\n' "$BOT_TOKEN" "$OWNER_ID" "$DB" >/etc/treck-mafiya/web.env
 cat >/etc/systemd/system/treck-mafiya-web.service <<EOF
 [Unit]
 Description=TRECK MAFIYA Mini App
@@ -47,12 +57,12 @@ After=network.target
 WorkingDirectory=$APP
 EnvironmentFile=/etc/treck-mafiya/web.env
 ExecStart=$APP/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port $PORT
-DynamicUser=yes
+User=$DB_USER
 StateDirectory=treck-mafiya
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
-ProtectHome=yes
+ProtectHome=read-only
 Restart=on-failure
 [Install]
 WantedBy=multi-user.target
@@ -60,7 +70,7 @@ EOF
 systemctl daemon-reload
 systemctl enable --now treck-mafiya-web
 for i in {1..20}; do if curl -fsS "http://127.0.0.1:$PORT/healthz"; then break; fi; sleep 1; done
-curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null
+curl -fsS "http://127.0.0.1:$PORT/healthz" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["bot_db_linked"] and d["telegram_configured"]'
 cat >/etc/nginx/sites-available/treck-mafiya <<EOF
 server {
     listen 80;
