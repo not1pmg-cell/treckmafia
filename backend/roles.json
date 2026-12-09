@@ -1,0 +1,194 @@
+[
+  {
+    "role_key": "don",
+    "name": "🤵🏻 Don",
+    "team": "mafia",
+    "description": "Bu tunda kim o'lishini siz xal qilasiz. Siz (Mafialar sardori)siz."
+  },
+  {
+    "role_key": "mafia",
+    "name": "🤵🏼 Mafia",
+    "team": "mafia",
+    "description": "Siz Mafiasiz, Donga bo'ysunasiz va sizga qarshilik qilganlarni o'ldirasiz."
+  },
+  {
+    "role_key": "komissar",
+    "name": "🕵🏼 Komissar katani",
+    "team": "tinch",
+    "description": "Shaharning asosiy ximoyachisi va mafia kushandasi."
+  },
+  {
+    "role_key": "doktor",
+    "name": "👨🏼‍⚕ Doktor",
+    "team": "tinch",
+    "description": "Tunda kimnidir qutqarib qolishingiz mumkin."
+  },
+  {
+    "role_key": "serjant",
+    "name": "👮🏼 Serjant",
+    "team": "tinch",
+    "description": "Komissar o'lsa uning o'rnini siz egallaysiz."
+  },
+  {
+    "role_key": "janob",
+    "name": "🎖 Janob",
+    "team": "tinch",
+    "description": "Kunduzgi ovoz berishda ovozingiz ikkitaga teng bo'ladi."
+  },
+  {
+    "role_key": "tinch",
+    "name": "👨🏼 Tinch axoli",
+    "team": "tinch",
+    "description": "Mafiani topish va ovoz berish jarayonida ularni osish."
+  },
+  {
+    "role_key": "daydi",
+    "name": "🧙‍♂️ Daydi",
+    "team": "tinch",
+    "description": "Qotillikning guvoxi bo'lishingiz mumkin."
+  },
+  {
+    "role_key": "kezuvchi",
+    "name": "💃 Kezuvchi",
+    "team": "tinch",
+    "description": "Mehmonga borgan odamingizga uyqu dori berasiz."
+  },
+  {
+    "role_key": "advokat",
+    "name": "👨🏼‍💼 Advokat",
+    "team": "mafia",
+    "description": "Mafiani Komissar tekshiruvidan himoya qilasiz."
+  },
+  {
+    "role_key": "suidsid",
+    "name": "🤦🏼 Suidsid",
+    "team": "yakka",
+    "description": "Seni osib o'ldirishsa sen yutasan!"
+  },
+  {
+    "role_key": "omadli",
+    "name": "🤞🏼 Omadli",
+    "team": "tinch",
+    "description": "Hayotiga suiqasd bo'lsa omon qolishi mumkin."
+  },
+  {
+    "role_key": "bori",
+    "name": "🐺 Bo'ri",
+    "team": "yakka",
+    "description": "Mafiya o'ldirsa mafiya, Komissar o'ldirsa serjant bo'lasiz."
+  },
+  {
+    "role_key": "qotil",
+    "name": "🔪 Qotil",
+    "team": "yakka",
+    "description": "Shaxardagi xamma o'lishi kerak, sizdan tashqari."
+  },
+  {
+    "role_key": "yollanma",
+    "name": "🥷 Yollanma qotil",
+    "team": "mafia",
+    "description": "Har tun kimnidir yashirincha ovlaydi."
+  },
+  {
+    "role_key": "afsungar",
+    "name": "💣 Afsungar",
+    "team": "tinch",
+    "description": "Tunda o'ldirilsangiz, seni o'ldirgan ham o'ladi."
+  },
+  {
+    "role_key": "aferist",
+    "name": "🤹🏻 Aferist",
+    "team": "mafia",
+    "description": "Bir kunlik ovoz berish uchun o'z ismini aldab qo'yadi."
+  },
+  {
+    "role_key": "sehrgar",
+    "name": "🧙‍ Sehrgar",
+    "team": "yakka",
+    "description": "Oxirigacha omon qolsangiz yutasiz."
+  },
+  {
+    "role_key": "gazabkor",
+    "name": "🧟 G'azabkor",
+    "team": "yakka",
+    "description": "Kamida 3 kishini tanlasangiz g'alaba qozonasiz."
+  },
+  {
+    "role_key": "jurnalist",
+    "name": "👩🏼‍💻 Jurnalist",
+    "team": "mafia",
+    "description": "Intervyu olishga borib kelganlarni mafialarga xabar beradi."
+  },
+  {
+    "role_key": "sotqin",
+    "name": "🤓 Sotqin",
+    "team": "tinch",
+    "description": "Don/mafia/qotilni shaxsingizni ochiqlamasdan sota olasiz."
+  },
+  {
+    "role_key": "joker",
+    "name": "🤡 Joker",
+    "team": "yakka",
+    "description": "4 ta karta yuborasiz, o'lim kartasini tanlasa siz yutasiz!"
+  },
+  {
+    "role_key": "admiral",
+    "name": "🧑🏻‍✈️ Admiral",
+    "team": "tinch",
+    "description": "Komissar va serjant o'lsa Komissar roliga o'tasiz."
+  },
+  {
+    "role_key": "kimyogar",
+    "name": "👨‍🔬 Kimyogar",
+    "team": "yakka",
+    "description": "Hohlasangiz davolaysiz, hohlasangiz o'ldirasiz."
+  },
+  {
+    "role_key": "minior",
+    "name": "☠️ Minior",
+    "team": "yakka",
+    "description": "Eshik oldiga mina qo'yadi."
+  },
+  {
+    "role_key": "robingud",
+    "name": "🏹 Robin Gud",
+    "team": "tinch",
+    "description": "Har tunda kimnidir o'ldira olasiz."
+  },
+  {
+    "role_key": "fotoparatchi",
+    "name": "📸 Fotoparatchi",
+    "team": "tinch",
+    "description": "Tunda yuruvchilarni rasmga olib fosh etadi."
+  },
+  {
+    "role_key": "aygoqchi",
+    "name": "🦇 Ayg'oqchi",
+    "team": "mafia",
+    "description": "O'yinchining rolini bilib mafialarga oshkor qiladi."
+  },
+  {
+    "role_key": "konchi",
+    "name": "👷🏻‍♂️ Konchi",
+    "team": "yakka",
+    "description": "10 ta kondan birini tanlaysiz (3 o'lim, 2 💎, 5 💵)."
+  },
+  {
+    "role_key": "qaroqchi",
+    "name": "⚔️ Qaroqchi",
+    "team": "yakka",
+    "description": "Himoyalarni sindiradi va geroy bilan ura oladi."
+  },
+  {
+    "role_key": "qorbobo",
+    "name": "🎅🏻 Qorbobo",
+    "team": "tinch",
+    "description": "Kimgadir sovg'a (himoya) berishga ketadi."
+  },
+  {
+    "role_key": "labarant",
+    "name": "👩🏼‍🔬 Labarant",
+    "team": "tinch",
+    "description": "Tunda bemorlarni davolaydi."
+  }
+]
