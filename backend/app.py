@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from . import economy as eco
+from . import pvp
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(os.environ.get('TRECK_DB', str(ROOT / 'data/treck.sqlite3')))
@@ -71,6 +72,8 @@ def initialize():
         if DB.resolve() == Path(BOT_DB).resolve(): raise RuntimeError('Web support DB must be separate from original bot DB')
         with bot_db() as c:
             c.execute('SELECT user_id,dollar,olmos,wins,total_games,protections,toggles FROM users LIMIT 1')
+        with eco.write(BOT_DB) as c:
+            pvp.ensure_schema(c)
     with db() as c:
         c.execute('PRAGMA journal_mode=WAL')
         c.executescript((ROOT / 'backend/schema.sql').read_text())
@@ -105,6 +108,19 @@ def telegram(method, params, timeout=8):
         raise ApiError(502, 'telegram_unavailable')
     if not body.get('ok'): raise ApiError(502, 'telegram_error')
     return body['result']
+
+
+_BOT_USERNAME = os.environ.get('BOT_USERNAME', '').lstrip('@')
+_BOT_USERNAME_RETRY = 0.0
+
+
+def invite_base():
+    """https://t.me/<bot>?start= ; mafia.py turns /start pvp_<code> into a Mini App button."""
+    global _BOT_USERNAME, _BOT_USERNAME_RETRY
+    if not _BOT_USERNAME and TOKEN and time.time() >= _BOT_USERNAME_RETRY:
+        try: _BOT_USERNAME = telegram('getMe', {}, timeout=4).get('username', '')
+        except ApiError: _BOT_USERNAME_RETRY = time.time() + 300
+    return f'https://t.me/{_BOT_USERNAME}?start=' if _BOT_USERNAME else ''
 
 
 def authenticate(raw):
@@ -260,6 +276,30 @@ ADMIN_WRITE_ROUTES = {
 }
 
 
+PVP_ROUTES = {'pvp_create', 'pvp_join', 'pvp_move', 'pvp_resign', 'pvp_cancel', 'pvp_state', 'pvp_mine'}
+
+
+def pvp_route(route, uid, p):
+    base = invite_base() if route in ('pvp_create', 'pvp_state') else ''
+    if route == 'pvp_state':
+        # Polled every 1.5 s: read-only unless a timeout/expiry has to be applied.
+        with bot_db() as c:
+            row = c.execute('SELECT * FROM treck_pvp WHERE code=?', (str(p.get('code') or '')[:16],)).fetchone()
+            if row is None: raise ApiError(404, 'not_found')
+            m = dict(row)
+        if not pvp.needs_settle(m):
+            return pvp.view(m, uid, base)
+    with eco.write(BOT_DB) as c:
+        if route == 'pvp_mine':
+            pvp.settle_user(c, uid)
+            return pvp.mine(c, uid)
+        handler = {'pvp_create': pvp.create, 'pvp_join': pvp.join, 'pvp_move': pvp.move,
+                   'pvp_resign': pvp.resign, 'pvp_cancel': pvp.cancel,
+                   'pvp_state': lambda c, uid, p: pvp.settle(c, pvp._row(c, p.get('code')))}[route]
+        m = handler(c, uid, p)
+        return pvp.view(m, uid, base)
+
+
 def currency_invoice(uid, p):
     if p.get('kind') != 'diamond': raise ApiError(400, 'pack_not_available')
     try: n = int(p.get('count'))
@@ -303,6 +343,8 @@ async def route_api(route: str, request: Request):
         if route == 'admin_block_user' and str(p.get('user_id')).strip() in {str(a) for a in ADMINS}:
             raise ApiError(403, 'cannot_block_admin')
         with eco.write(BOT_DB) as c: return ADMIN_WRITE_ROUTES[route](c, uid, p)
+    if BOT_DB and route in PVP_ROUTES:
+        return await run_in_threadpool(pvp_route, route, uid, p)
     if BOT_DB and route == 'lookup_user':
         with bot_db() as c: return eco.lookup(c, uid, p)
     if BOT_DB and route == 'admin_search_user':

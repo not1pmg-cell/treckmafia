@@ -27,8 +27,10 @@
     all("#geroy-top-tabs, #geroy-top-market, #para-top-tabs, #para-top-taqdir");
     all("#support-tabs, #support-chat-photo-btn, #support-chat-lang-btn, #admin-operators-panel");
 
-    // O'yinlar: faqat bepul X-O (treck-app.js qo'shadi)
-    all("#games-lobby > *, #games-cur-switch, #games-back-bar");
+    // O'yinlar: 1v1 o'yinlar (shaxmat, shashka, to'rt qator, X-O) va bepul X-O qoladi.
+    // Omadga asoslangan tikishli o'yinlar (ruletka, kubik, mina, g'ildirak...) yashirin.
+    all('#games-lobby [data-games-tab]:not([data-games-tab^="pvp-"])');
+    document.querySelectorAll('#games-lobby [data-i18n="pvp_lobby_luck"]').forEach((el) => hide(el.closest(".games-lobby-head") || el));
 
     // Admin: faqat statistika va foydalanuvchilar
     document.querySelectorAll("#view-admin > .panel").forEach((p) => { if (!p.querySelector("#admin-stats-container")) hide(p); });
