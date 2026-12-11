@@ -4,28 +4,28 @@
     function showFatalError(msg) {
         try {
             console.error(msg);
-            if (typeof isAdminUser !== "undefined" && !isAdminUser) {
-                if (document.querySelector('[data-fatal-box="1"]')) return;
-                const box = document.createElement("div");
-                box.setAttribute("data-fatal-box", "1");
-                box.style.cssText = "position:fixed; inset:0; z-index:99999; background:#0a0a0f; color:#f2f2f2; font-family:inherit; font-size:14px; padding:24px; display:flex; align-items:center; justify-content:center; text-align:center;";
-                box.textContent = "⚠️ Nimadir xato ketdi. Iltimos, ilovani qayta oching.";
-                document.body.appendChild(box);
-                return;
-            }
+            // Kichik, yopiladigan xabar: bitta bo'limdagi xato butun ilovani to'sib qo'ymasin.
+            if (document.querySelector('[data-error-bar="1"]')) return;
             const box = document.createElement("div");
-            box.setAttribute("data-fatal-box", "1");
-            box.style.cssText = "position:fixed; inset:0; z-index:99999; background:#0a0a0f; color:#ffb4b4; font-family:monospace; font-size:13px; padding:16px; overflow:auto; white-space:pre-wrap; word-break:break-word;";
-            box.textContent = "⚠️ XATOLIK YUZ BERDI:\n\n" + msg;
+            box.setAttribute("data-error-bar", "1");
+            box.style.cssText = "position:fixed; left:12px; right:12px; bottom:84px; z-index:99999; background:#2a1420; color:#ffd7d7; border:1px solid #6b2a3c; border-radius:12px; font-size:13px; padding:12px 40px 12px 14px; white-space:pre-wrap; word-break:break-word; max-height:40vh; overflow:auto;";
+            const admin = typeof isAdminUser !== "undefined" && isAdminUser;
+            box.textContent = admin ? "⚠️ " + msg : "⚠️ Nimadir xato ketdi. Sahifani yangilab ko'ring.";
+            const close = document.createElement("button");
+            close.textContent = "✕";
+            close.style.cssText = "position:absolute; top:6px; right:8px; background:none; border:0; color:inherit; font-size:18px;";
+            close.onclick = () => box.remove();
+            box.appendChild(close);
             document.body.appendChild(box);
+            setTimeout(() => box.remove(), 8000);
         } catch (e) {}
     }
     window.addEventListener("error", (e) => {
         showFatalError((e.message || "noma'lum xato") + "\n" + (e.filename || "") + ":" + (e.lineno || "") + ":" + (e.colno || "") + "\n\n" + ((e.error && e.error.stack) || ""));
     });
     window.addEventListener("unhandledrejection", (e) => {
-        const reason = e.reason;
-        showFatalError("Promise rejection: " + (reason && reason.message ? reason.message : String(reason)) + "\n\n" + ((reason && reason.stack) || ""));
+        // API xatolari allaqachon toast orqali ko'rsatiladi — ilovani to'smaymiz.
+        console.error("Promise rejection:", e.reason);
     });
 
     try {
@@ -244,7 +244,6 @@
         });
         const data = await res.json().catch(() => ({ ok: false, error: "bad_response" }));
         if (!res.ok || !data.ok) {
-            if (res.status === 501) { toast("Bu bo‘lim hali serverga ulanmagan.", "error"); }
             throw new Error(data.error || "request_failed");
         }
         return data;
@@ -394,7 +393,7 @@
         if (target === "history" && !historyLoaded) loadHistory();
         if (target === "groups" && !groupsLoaded) loadGroups();
         if (target === "groups" && !premiumTopLoaded) { premiumTopLoaded = true; loadPremiumTop(); }
-        if (target === "admin" && !adminLoaded) { adminLoaded = true; loadAdminStats(); loadEconomyFull(); loadAdminAnalyticsExtra(); }
+        if (target === "admin" && !adminLoaded) { adminLoaded = true; loadAdminStats(); }
         if (target === "admin") refreshAdminSupportBadge();
         if (target === "admin-support") { showAdminSupportList(); loadOperators(); } else stopAdminSupportThreadPolling();
         if (target === "tournament" && !tournamentLoaded) { tournamentLoaded = true; loadTournament(); }
@@ -1104,7 +1103,7 @@
         document.getElementById("sidebar-user-username").textContent = u.username ? "@" + u.username : "";
 
         if (u.user_id) {
-            const avatarFallback = "https://img.icons8.com/clouds/100/username.png";
+            const avatarFallback = "/treck-webapp/images/avatar.svg";
             const proxyUrl = `/treck-webapp/avatar/${u.user_id}`;
             [document.getElementById("user-avatar"), document.getElementById("sidebar-user-avatar")].forEach((img) => {
                 if (!img) return;
@@ -1254,7 +1253,7 @@
         if (!box) return;
         const icons = {
             himoya: "🛡", hujjat: "📁", qotildan_himoya: "🔪",
-            osishdan_himoya: "⚖️", miltiq: "😀", doridan_himoya: "➕",
+            osishdan_himoya: "⚖️", miltiq: "🔫", doridan_himoya: "💊",
             maska: "🎭", slip_himoya: "🪤", geroy_himoya: "🔰",
         };
         const labelKeys = {
@@ -2056,8 +2055,8 @@
         { field: "hujjat", icon: "📁", get label() { return t("item_hujjat"); } },
         { field: "qotildan_himoya", icon: "🔪", get label() { return t("item_qotildan_himoya"); } },
         { field: "osishdan_himoya", icon: "⚖️", get label() { return t("item_osishdan_himoya"); } },
-        { field: "miltiq", icon: "😀", get label() { return t("item_miltiq"); } },
-        { field: "doridan_himoya", icon: "➕", get label() { return t("item_doridan_himoya"); } },
+        { field: "miltiq", icon: "🔫", get label() { return t("item_miltiq"); } },
+        { field: "doridan_himoya", icon: "💊", get label() { return t("item_doridan_himoya"); } },
         { field: "maska", icon: "🎭", get label() { return t("item_maska"); } },
         { field: "slip_himoya", icon: "🪤", get label() { return t("item_slip_himoya"); } },
         { field: "geroy_himoya", icon: "🔰", get label() { return t("item_geroy_himoya"); } },
@@ -3096,7 +3095,7 @@
 
     // ---- Support operatorlari (faqat bosh admin boshqaradi) ----
     async function loadOperators() {
-        if (!isAdminUser) return;
+        if (!isAdminUser || document.getElementById("admin-operators-panel")?.classList.contains("treck-off")) return;
         const panel = document.getElementById("admin-operators-panel");
         const box = document.getElementById("admin-operators-list");
         if (!panel || !box) return;
@@ -4420,7 +4419,7 @@
     /* ---------------- inventory ---------------- */
     const INVENTORY_ITEM_ICONS = {
         himoya: "🛡", hujjat: "📁", qotildan_himoya: "🔪",
-        osishdan_himoya: "⚖️", miltiq: "😀", doridan_himoya: "➕",
+        osishdan_himoya: "⚖️", miltiq: "🔫", doridan_himoya: "💊",
         maska: "🎭", slip_himoya: "🪤", geroy_himoya: "🔰",
         qora_materiya: "🌑", virus: "🦠",
     };
@@ -5445,7 +5444,7 @@
     /* ---------------- geroy ---------------- */
     const ITEM_ICONS = {
         himoya: "🛡", hujjat: "📁", qotildan_himoya: "🔪",
-        osishdan_himoya: "⚖️", miltiq: "😀", doridan_himoya: "➕",
+        osishdan_himoya: "⚖️", miltiq: "🔫", doridan_himoya: "💊",
         maska: "🎭", slip_himoya: "🪤", geroy_himoya: "🔰",
     };
     const ITEM_LABEL_KEYS = {
@@ -5477,28 +5476,27 @@
         if (!res.has_geroy) {
             box.innerHTML = `
                 <div class="panel geroy-empty-card">
-                    <img class="geroy-empty-img" src="/treck-webapp/assets/geroy-avatar.svg" alt="Hero">
+                    <img class="geroy-empty-img" src="/treck-webapp/images/geroy-avatar.svg" alt="Hero">
                     <div class="sub-title">${t("webapp_geroy_no_hero")}</div>
                     <div class="sub-desc">Shaxsiy Geroy sotib olib, jangda ishlatishingiz mumkin</div>
                     <div class="geroy-buy-row">
                         <button class="sub-cta" id="geroy-buy-diamond">💎 ${res.diamond_price} ${t("label_via")}</button>
-                        <button class="sub-cta stars" id="geroy-buy-stars">⭐️ ${res.stars_price} ${t("label_via")}</button>
+                        ${res.stars_price ? `<button class="sub-cta stars" id="geroy-buy-stars">⭐️ ${res.stars_price} ${t("label_via")}</button>` : ""}
                     </div>
                 </div>
             `;
             box.querySelector("#geroy-buy-diamond").addEventListener("click", (e) => buyGeroy(e.target));
-            box.querySelector("#geroy-buy-stars").addEventListener("click", (e) => buyGeroyWithStars(e.target));
+            const starsBtn = box.querySelector("#geroy-buy-stars");
+            if (starsBtn) starsBtn.addEventListener("click", (e) => buyGeroyWithStars(e.target));
             return;
         }
         const g = res.geroy;
         box.innerHTML = `
             <div class="panel geroy-card">
                 <div class="geroy-header">
-                    <div class="geroy-avatar geroy-avatar-editable" id="geroy-avatar-upload">
-                        <img src="${g.photo_url || "/treck-webapp/assets/geroy-avatar.svg"}" alt="Hero">
-                        <span class="geroy-avatar-edit-badge">📷</span>
+                    <div class="geroy-avatar">
+                        <img src="${g.photo_url || "/treck-webapp/images/geroy-avatar.svg"}" alt="Hero">
                     </div>
-                    <input type="file" id="geroy-photo-input" accept="image/*" style="display:none;">
                     <div>
                         <h3 class="geroy-header-name">${escapeHtml(g.name)}</h3>
                         <span class="geroy-header-level">${tf("geroy_level", { level: g.level })}</span>
@@ -5516,7 +5514,7 @@
                     <button class="geroy-action-btn" id="geroy-ball"><span class="gab-icon">➕</span><span class="gab-label">${t("geroy_ball_action")}</span><span class="gab-price">${g.ball_price} 💎</span></button>
                 </div>
                 <div class="geroy-name-input">
-                    <input type="text" id="geroy-name-input" placeholder="${tf("geroy_name_placeholder", { price: fmt(g.name_price) })}" maxlength="60">
+                    <input type="text" id="geroy-name-input" placeholder="${tf("geroy_name_placeholder", { price: fmt(g.name_price) })}" maxlength="25">
                     <button class="sub-cta" id="geroy-rename">${t("btn_change")}</button>
                 </div>
             </div>
@@ -5529,23 +5527,6 @@
             geroyAction("rename", e.target, { name });
         });
 
-        const photoInput = document.getElementById("geroy-photo-input");
-        box.querySelector("#geroy-avatar-upload").addEventListener("click", () => photoInput.click());
-        photoInput.addEventListener("change", async () => {
-            const file = photoInput.files[0];
-            if (!file) return;
-            const avatarBox = document.getElementById("geroy-avatar-upload");
-            avatarBox.classList.add("uploading");
-            try {
-                const photoUrl = await uploadGeroyPhoto(file);
-                const res = await api("/treck-webapp/api/geroy_action", { action: "photo", photo_url: photoUrl });
-                toast(t("toast_action_done"), "success");
-                renderGeroy({ ok: true, has_geroy: true, geroy: res.geroy });
-            } catch (e) {
-                toast(t("toast_generic_error"), "error");
-                avatarBox.classList.remove("uploading");
-            }
-        });
     }
 
     async function uploadGeroyPhoto(file) {
@@ -5696,7 +5677,7 @@
         return `
             <div class="ga-card${a.you_lead ? " leading" : ""}" data-auction="${a.id}">
                 <div class="ga-top">
-                    <div class="geroy-avatar gm-avatar-lg"><img src="${g.photo_url || "/treck-webapp/assets/geroy-avatar.svg"}" alt="Hero"></div>
+                    <div class="geroy-avatar gm-avatar-lg"><img src="${g.photo_url || "/treck-webapp/images/geroy-avatar.svg"}" alt="Hero"></div>
                     <div style="flex:1; min-width:0;">
                         <div class="ga-name">${escapeHtml(g.name)} <span class="geroy-header-level">${tf("geroy_level", { level: g.level })}</span></div>
                         <div class="ga-meta">🩸 ${g.patron}/10 · 🛡 ${g.himoya}/${g.max_himoya} · ⭐ ${fmt(g.ball)}</div>
@@ -5829,7 +5810,7 @@
         return `
             <div class="panel gm-card gm-card-compact">
                 <div class="gm-card-top">
-                    <div class="geroy-avatar gm-avatar-lg"><img src="${g.photo_url || "/treck-webapp/assets/geroy-avatar.svg"}" alt="Hero"></div>
+                    <div class="geroy-avatar gm-avatar-lg"><img src="${g.photo_url || "/treck-webapp/images/geroy-avatar.svg"}" alt="Hero"></div>
                     <div class="gm-card-info">
                         <div class="gm-card-name-row">
                             <h3 class="geroy-header-name">${escapeHtml(g.name)}</h3>
@@ -5911,7 +5892,7 @@
                     <div class="panel gm-card gm-card-compact">
                         <div class="panel-head"><h3>${t("geroy_market_active_listing_title")}</h3></div>
                         <div class="gm-card-top">
-                            <div class="geroy-avatar gm-avatar-lg"><img src="${active.geroy.photo_url || "/treck-webapp/assets/geroy-avatar.svg"}" alt="Hero"></div>
+                            <div class="geroy-avatar gm-avatar-lg"><img src="${active.geroy.photo_url || "/treck-webapp/images/geroy-avatar.svg"}" alt="Hero"></div>
                             <div class="gm-card-info">
                                 <div class="gm-card-name-row"><h3 class="geroy-header-name">${escapeHtml(active.geroy.name)}</h3></div>
                                 <span class="gm-price">💎 ${fmt(active.price)}</span>
@@ -9315,10 +9296,10 @@
     // Ayirboshlash kurslari — server bilan bir xil (utils/others.py:
     // DOLLAR_BUY_OPTIONS va DIAMOND_PRICE_DOLLAR). Hisob serverda qilinadi,
     // bu yerdagi raqamlar faqat ko'rsatish uchun.
-    const EXCHANGE_SELL_RATE = 1275;
-    const EXCHANGE_BUY_RATE = 1300;
-
     function renderExchange() {
+        const rates = (profileCache && profileCache.exchange_rates) || { sell: 1000, buy: 1500 };
+        const EXCHANGE_SELL_RATE = rates.sell;
+        const EXCHANGE_BUY_RATE = rates.buy;
         const dirs = [
             { box: "exchange-sell-container", url: "sell_diamond_for_dollar", rate: EXCHANGE_SELL_RATE, packs: [1, 5, 10, 20], sell: true },
             { box: "exchange-buy-container", url: "buy_diamond_with_dollar", rate: EXCHANGE_BUY_RATE, packs: [1, 5, 10, 30], sell: false },
@@ -9391,27 +9372,14 @@
         diaStarsBox.innerHTML = "";
         dolBox.innerHTML = "";
 
-        const starDiamondPrices = { 10: 70, 30: 200, 70: 450, 250: 1300 };
-        Object.keys(starDiamondPrices).forEach((countStr) => {
-            const count = Number(countStr);
+        // Botdagi bilan bir xil paketlar (mafia.py: olmos_<n> invoyslari).
+        ((profileCache && profileCache.star_packs) || []).forEach((pack) => {
             const card = document.createElement("div");
             card.className = "pack-card";
-            card.innerHTML = `<div class="pack-amount">💎 ${fmt(count)}</div><div class="pack-price">⭐️ ${fmt(starDiamondPrices[count])}</div><button class="sub-cta stars">${t("btn_buy")}</button>`;
-            card.querySelector("button").addEventListener("click", (e) => buyCurrencyStars("diamond", count, e.target));
+            card.innerHTML = `<div class="pack-amount">💎 ${fmt(pack.count)}</div><div class="pack-price">⭐️ ${fmt(pack.stars)}</div><button class="sub-cta stars">${t("btn_buy")}</button>`;
+            card.querySelector("button").addEventListener("click", (e) => buyCurrencyStars("diamond", pack.count, e.target));
             diaStarsBox.appendChild(card);
         });
-        diaStarsBox.appendChild(buildCustomAmountCard("diamond", "💎", 7, 1));
-
-        const starDollarPacks = { 1275: 7, 12750: 70, 38250: 200 };
-        Object.keys(starDollarPacks).forEach((countStr) => {
-            const count = Number(countStr);
-            const card = document.createElement("div");
-            card.className = "pack-card";
-            card.innerHTML = `<div class="pack-amount">💵 ${fmt(count)}</div><div class="pack-price">⭐️ ${fmt(starDollarPacks[count])}</div><button class="sub-cta stars">${t("btn_buy")}</button>`;
-            card.querySelector("button").addEventListener("click", (e) => buyCurrencyStars("dollar", count, e.target));
-            dolBox.appendChild(card);
-        });
-        dolBox.appendChild(buildCustomAmountCard("dollar", "💵", 7 / 1275, 100));
     }
 
     async function buyCurrencyStars(kind, count, btn) {
@@ -9537,7 +9505,7 @@
                 document.getElementById("para-transfer-amount-row").style.display = kind === "item" ? "none" : "";
                 document.getElementById("para-transfer-item-row").style.display = kind === "item" ? "" : "none";
                 const note = document.getElementById("para-transfer-fee-note");
-                note.textContent = kind === "dollar" ? (t("webapp_transfer_commission") + ": 10 $") : kind === "diamond" ? t("webapp_transfer_no_commission") : t("webapp_transfer_item_note");
+                note.textContent = kind === "item" ? t("webapp_transfer_item_note") : t("webapp_transfer_no_commission");
             });
         });
 
@@ -9662,7 +9630,7 @@
                 document.getElementById("transfer-amount-row").style.display = kind === "item" ? "none" : "";
                 document.getElementById("transfer-item-row").style.display = kind === "item" ? "" : "none";
                 const note = document.getElementById("transfer-fee-note");
-                note.textContent = kind === "dollar" ? (t("webapp_transfer_commission") + ": 10 $") : kind === "diamond" ? t("webapp_transfer_no_commission") : t("webapp_transfer_item_note");
+                note.textContent = kind === "item" ? t("webapp_transfer_item_note") : t("webapp_transfer_no_commission");
             });
         });
 
@@ -11593,10 +11561,5 @@
         if (document.visibilityState === "visible") checkAppVersion();
     });
 
-    const coreNotice = document.createElement("div");
-    coreNotice.setAttribute("role", "status");
-    coreNotice.style.cssText = "padding:8px 12px;background:#28193b;color:#eee;text-align:center;font-size:12px;";
-    coreNotice.textContent = "TRECK MAFIYA — profil va yordam ulangan. O‘yin, to‘lov va boshqa bo‘limlar hali mavjud emas.";
-    document.body.prepend(coreNotice);
     boot();
 })();

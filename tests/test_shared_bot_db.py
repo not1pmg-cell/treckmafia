@@ -12,11 +12,11 @@ class SharedBotDBTest(unittest.TestCase):
                 source=Path(tmp)/'sherif_mafia.db'
                 with sqlite3.connect(source) as c:
                     c.executescript("""
-                    CREATE TABLE users(user_id INTEGER PRIMARY KEY,full_name TEXT,username TEXT,dollar INTEGER,olmos INTEGER,wins INTEGER,total_games INTEGER,protections TEXT,toggles TEXT,banned INTEGER DEFAULT 0,has_hero INTEGER DEFAULT 0,is_vip INTEGER DEFAULT 0);
+                    CREATE TABLE users(user_id INTEGER PRIMARY KEY,full_name TEXT,username TEXT,dollar INTEGER,olmos INTEGER,wins INTEGER,total_games INTEGER,protections TEXT,toggles TEXT,banned INTEGER DEFAULT 0,has_hero INTEGER DEFAULT 0,is_vip INTEGER DEFAULT 0,partner_id INTEGER,transactions TEXT DEFAULT '[]');
                     CREATE TABLE admins(user_id INTEGER PRIMARY KEY);
                     CREATE TABLE bot_settings(k TEXT PRIMARY KEY,v TEXT);
-                    INSERT INTO users VALUES(101,'Mafia player','player',120,8,4,10,'{"shield":3}','{"shield":false}',0,0,0);
-                    INSERT INTO users VALUES(102,'Blocked','blocked',0,0,0,0,'{}','{}',1,0,0);
+                    INSERT INTO users VALUES(101,'Mafia player','player',120,8,4,10,'{"shield":3}','{"shield":false}',0,0,0,NULL,'[]');
+                    INSERT INTO users VALUES(102,'Blocked','blocked',0,0,0,0,'{}','{}',1,0,0,NULL,'[]');
                     """)
                 b.DB=Path(tmp)/'support.sqlite3';b.BOT_DB=str(source);b.TOKEN='test-token';b.ADMINS=set()
                 def signed(uid):
@@ -42,9 +42,9 @@ class SharedBotDBTest(unittest.TestCase):
                     with sqlite3.connect(source) as c:
                         c.execute('UPDATE users SET wins=5 WHERE user_id=101')
                     self.assertEqual(post('profile').json()['profile']['wins'],5)
-                    self.assertEqual(post('toggle_protection',field='himoya').status_code,501)
+                    self.assertTrue(post('toggle_protection',field='himoya').json()['on'])
                     with sqlite3.connect(source) as c:
-                        self.assertEqual(c.execute('SELECT protections,toggles FROM users WHERE user_id=101').fetchone(),('{"shield":3}','{"shield":false}'))
+                        self.assertEqual(c.execute('SELECT protections,toggles FROM users WHERE user_id=101').fetchone(),('{"shield":3}','{"shield": true}'))
                         self.assertIsNone(c.execute("SELECT name FROM sqlite_master WHERE name='support'").fetchone())
         finally:
             b.DB,b.BOT_DB,b.TOKEN,b.ADMINS=old

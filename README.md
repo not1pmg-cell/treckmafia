@@ -1,42 +1,51 @@
-# TRECK MAFIYA — Mini App core
+# TRECK MAFIYA — Mini App
 
-Independent Telegram Mini App based on the supplied Sherif 2 frontend. Riki is unchanged.
+Telegram Mini App for the TRECK MAFIYA bot (`mafia.py`). The Mini App reads and writes the
+same database as the bot (`MAFIA_DB_PATH`, usually `sherif_mafia.db`), so balances,
+protections, hero and partner are always identical in the bot and in the app.
 
-## Implemented
-- Python / FastAPI HTTP API under `/treck-webapp/api/`; SQLite schema and automatic initialization (WAL).
-- Telegram WebApp initData HMAC authentication, timestamp validation, server-side admin allowlist.
-- Persistent Telegram user profiles and activity counts; private text support messages, admin replies, unread counts and deletion.
-- Frontend assets hosted at `/treck-webapp/`, default avatar, health check, version endpoint, extracted Uzbek HTML labels (not a complete translation dictionary).
+## Ishlaydigan bo‘limlar
+| Bo‘lim | Nima qiladi |
+|---|---|
+| Bosh sahifa | Balans, statistika, buyumlar |
+| Reyting | G‘alabalar / o‘yinlar bo‘yicha top-50 |
+| Do‘kon | Himoyalarni olmosga sotib olish (narx: botdagi `shop_item_price`) |
+| Ayirboshlash | 💎 ↔ 💵, kurslar botdagi `rate_o2d` / `rate_d2o` |
+| Olmos (Stars) | 10 💎 = 25 ⭐, 50 💎 = 100 ⭐ — botdagi bilan bir xil; to‘lovni bot (`ok_pay`) qabul qiladi |
+| Himoyalar | ON/OFF (botdagi `togp:` bilan bir xil) |
+| Geroy | Sotib olish, zaryad, himoya, +1000 ball, nom o‘zgartirish (botdagi narxlar) |
+| O‘tkazma | Username / ID / paraga 💵, 💎 yoki 1 ta buyum (komissiyasiz, /money va /give kabi) |
+| Para | Juftni ko‘rish, ajrashish, paraga o‘tkazma |
+| Tarix | Botdagi oxirgi 15 ta amal |
+| Yordam | Admin bilan chat |
+| O‘yinlar | Bepul X-O (botga qarshi, balans o‘zgarmaydi) |
+| Admin | Statistika, foydalanuvchi qidirish, balans/buyum qo‘shish-ayirish, bloklash |
 
-## Not implemented
-This is a core integration, not a complete replacement for the original Sherif server. Mafia game engine, groups, tournaments, economy, rankings, payments, VIP, NFT market, public chat, image upload, full translations and Telegram bot update handling are not implemented. Some read-only endpoints return empty states where no data exists. Unimplemented operations return HTTP 501, and the UI still contains original menus. No payments can be processed. Full browser/Telegram testing and security review remain necessary before public release.
+Botda yo‘q funksiyalar (NFT bozor, galaktika, kazino o‘yinlari, VIP sotuvi, reklama/bayram/turnir,
+global chat) `js/treck-scope.js` orqali yashirilgan. Ular serverga ulanganda shu fayldan olib tashlang.
 
-## Run on Ubuntu
+## Serverni yangilash (oldin `install-vps.sh` bilan o‘rnatilgan bo‘lsa)
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+cd treckmafia && git pull
+sudo bash update-vps.sh
+```
+Skript bot bazasidan zaxira nusxa oladi, yangi fayllarni `/opt/treck-mafiya-web` ga ko‘chiradi,
+Mini App xizmatiga bot bazasiga yozish ruxsatini beradi va qayta ishga tushiradi. Bot o‘zi to‘xtatilmaydi.
+
+Birinchi o‘rnatish: `sudo bash install-vps.sh` (domen, BotFather token, owner ID so‘raydi).
+
+## Lokal ishga tushirish
+```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-nano .env
+cp .env.example .env   # BOT_TOKEN, ADMIN_IDS, MAFIA_DB_PATH ni to‘ldiring
 ./run.sh
 ```
-Set `BOT_TOKEN` to the token of your own TRECK MAFIYA bot and `ADMIN_IDS` to comma-separated numeric Telegram user IDs. Never commit the .env or share the token. The database is created at `data/treck.sqlite3` on startup. The application binds to localhost port 8000. Set up an HTTPS reverse proxy to this port; configure the existing bot's Mini App URL in BotFather as `https://YOUR-DOMAIN/treck-webapp/`. Do not use GitHub Pages for the Python backend. Telegram bot message/update processing is separate and not included.
+`.env` ni hech qachon commit qilmang.
 
-## GitHub
-Create a private, empty repository named `treckmafia` at https://github.com/new. Do not initialize it with a README. From this folder run:
-```bash
-git init -b main
-git add .
-git commit -m "Initialize TRECK MAFIYA frontend and core backend"
-git remote add origin https://github.com/not1pmg-cell/treckmafia.git
-git push -u origin main
-```
-If using GitHub CLI, authenticate using `gh auth login`, then create and push with `gh repo create treckmafia --private --source=. --remote=origin --push` instead of manually creating the repository and adding a remote.
-
-## Tests
+## Testlar
 ```bash
 pip install httpx
 python -m unittest discover -s tests -v
 node --check js/index.js
 ```
-The integration test uses a temporary database and synthetic signed Telegram data. No actual bot token is included. Tests cover signature failures, expired credentials, admin restrictions, persistence, support isolation, admin reply, and unimplemented operations.
