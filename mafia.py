@@ -1052,6 +1052,26 @@ async def cmd_admin_only_tops(message: Message):
     days = 1 if cmd == "top1" else (7 if cmd == "top7" else (30 if cmd == "top30" else 365))
     await message.answer(await build_player_ball_top(days))
 
+# --- LOBBY PIN: guruhda faqat oxirgi ro'yxat xabari pinda turadi ---
+async def pin_lobby(bot: Bot, cid: int, msg_id: int):
+    """Avvalgi lobby pinini olib tashlaydi va yangi xabarni pin qiladi.
+    Oxirgi pin id bazada saqlanadi, shuning uchun bot qayta ishga tushsa ham eski pin ochiladi."""
+    await unpin_lobby(bot, cid)
+    try:
+        await bot.pin_chat_message(cid, msg_id, disable_notification=True)
+        await set_cfg(f"lobby_pin:{cid}", str(msg_id))
+    except Exception:
+        pass
+
+async def unpin_lobby(bot: Bot, cid: int):
+    old = await get_cfg(f"lobby_pin:{cid}")
+    if old and old.isdigit():
+        try:
+            await bot.unpin_chat_message(cid, int(old))
+        except Exception:
+            pass
+        await set_cfg(f"lobby_pin:{cid}", "")
+
 # --- TO'LIQ O'YIN LOOP (1-RASMdagidek TUNGI STATUSLAR + KUNDUZGI OVOZ BERISH) ---
 @router.message(Command("game"), F.chat.type.in_({"group", "supergroup"}))
 async def cmd_game(message: Message):
@@ -1068,10 +1088,12 @@ async def cmd_game(message: Message):
         names = ", ".join([format_user_link(k, v["name"]) for k, v in g["players"].items()]) or "<i>Hali hech kim yo'q</i>"
         s = await message.answer(f"Ro'yxatdan o'tish davom etmoqda!\nRo'yxatdan o'tganlar:\n\n{names}\n\nJami: {len(g['players'])} ta o'yinchi", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[btn("Qo'shilish", url=f"https://t.me/{bot_info.username}?start=join_{cid}", style="success", icon_key="b_join")]]))
         g["lobby_msg_id"] = s.message_id
+        await pin_lobby(message.bot, cid, s.message_id)
         return
     active_games[cid] = {"chat_title": message.chat.title or "Guruh", "players": {}, "phase": "reg", "night_num": 0, "started_at": time.time(), "actions": {}, "votes": {}, "lobby_msg_id": None}
     s = await message.answer("Ro'yxatdan o'tish davom etmoqda!\nRo'yxatdan o'tganlar:\n\n<i>Hali hech kim yo'q</i>\n\nJami: 0 ta o'yinchi", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[btn("Qo'shilish", url=f"https://t.me/{bot_info.username}?start=join_{cid}", style="success", icon_key="b_join")]]))
     active_games[cid]["lobby_msg_id"] = s.message_id
+    await pin_lobby(message.bot, cid, s.message_id)
 
 @router.message(Command("stop"), F.chat.type.in_({"group", "supergroup"}))
 async def cmd_stop(message: Message):
@@ -1080,6 +1102,7 @@ async def cmd_stop(message: Message):
     if m.status not in {"administrator", "creator"} and not await is_admin(message.from_user.id):
         return
     g = active_games.pop(message.chat.id, None)
+    await unpin_lobby(message.bot, message.chat.id)
     if g:
         if g.get("lobby_msg_id"):
             try:
@@ -1098,6 +1121,7 @@ async def cmd_grp_start(message: Message):
     if len(g["players"]) < 4:
         return await message.answer("⚠️ Kamida 4 ta o'yinchi kerak!")
     g["phase"] = "night"
+    await unpin_lobby(message.bot, cid)
     pids = list(g["players"].keys())
     random.shuffle(pids)
     pool = ["don", "komissar", "doktor", "tinch"]
