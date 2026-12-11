@@ -59,6 +59,8 @@ EnvironmentFile=/etc/treck-mafiya/web.env
 ExecStart=$APP/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port $PORT
 User=$DB_USER
 StateDirectory=treck-mafiya
+# The Mini App writes purchases/transfers into the bot database (same file mafia.py uses).
+ReadWritePaths=$(dirname "$DB")
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict

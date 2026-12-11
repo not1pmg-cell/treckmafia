@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#1a0929">
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/treck-brand.css">
+    <link rel="stylesheet" href="css/treck-scope.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@500;600;700&amp;family=Share+Tech+Mono&amp;display=swap">
@@ -22,7 +23,7 @@
         <aside class="sidebar" id="sidebar">
             <div class="treck-brand"><img src="images/treck-logo.png" alt="TRECK MAFIYA logo"><strong>TRECK MAFIYA</strong></div>
             <div class="sidebar-user">
-                <img id="sidebar-user-avatar" src="images/username.png" alt="Avatar">
+                <img id="sidebar-user-avatar" src="images/avatar.svg" alt="Avatar">
                 <div class="sidebar-user-info">
                     <span class="sidebar-user-name" id="sidebar-user-name" data-i18n="webapp_loading">Yuklanmoqda...</span>
                     <span class="sidebar-user-username" id="sidebar-user-username">@username</span>
@@ -81,7 +82,7 @@
             <header class="topbar">
                 <div class="topbar-user">
                     <div class="avatar-ring" id="avatar-ring">
-                        <img id="user-avatar" src="images/username.png" alt="Avatar">
+                        <img id="user-avatar" src="images/avatar.svg" alt="Avatar">
                     </div>
                     <div class="topbar-user-info">
                         <h1 id="user-name" data-i18n="webapp_loading">Yuklanmoqda...</h1>
@@ -1079,7 +1080,7 @@
                         <div id="para-transfer-item-row" style="display:none;">
                             <select id="para-transfer-item-field"></select>
                         </div>
-                        <div class="transfer-fee-note" id="para-transfer-fee-note" data-i18n="label_commission_fixed">Komissiya: 10 $</div>
+                        <div class="transfer-fee-note" id="para-transfer-fee-note" data-i18n="webapp_transfer_no_commission">Komissiya yo‘q</div>
                         <button class="sub-cta" id="para-transfer-submit-btn" data-i18n="webapp_transfer_submit" style="margin-top:12px;">O'tkazish</button>
                     </div>
                 </div>
@@ -2127,8 +2128,9 @@
 
     <script src="js/lightweight-charts.js"></script>
     <script src="js/treck-config.js"></script>
-    <script src="js/index.js"></script>
+    <script src="js/treck-scope.js?v=3"></script>
+    <script src="js/index.js?v=3"></script>
 
 
-<script src="js/treck-free.js?v=1"></script>
+<script src="js/treck-app.js?v=3"></script>
 </body></html>

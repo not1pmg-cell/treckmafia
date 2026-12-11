@@ -34,7 +34,7 @@ class CoreTest(unittest.TestCase):
                 self.assertEqual(post('support_unread').json()['unread'],0)
                 self.assertEqual(post('admin_stats',999).json()['stats']['total_users'],3)
                 self.assertEqual(post('games_dice').status_code,501)
-                self.assertEqual(post('currency_invoice').status_code,501)
+                self.assertEqual(post('nft_market_list').status_code,501)
                 self.assertEqual(post('support_clear_chat').status_code,200)
                 self.assertEqual(post('support_history').json()['messages'],[])
             with TestClient(b.app) as c:
