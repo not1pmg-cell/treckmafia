@@ -42,9 +42,12 @@ class SharedBotDBTest(unittest.TestCase):
                     with sqlite3.connect(source) as c:
                         c.execute('UPDATE users SET wins=5 WHERE user_id=101')
                     self.assertEqual(post('profile').json()['profile']['wins'],5)
-                    self.assertEqual(post('toggle_protection',field='himoya').status_code,501)
+                    # toggles are now written to the bot DB, protections stay untouched
+                    self.assertTrue(post('toggle_protection',field='himoya').json()['on'])
                     with sqlite3.connect(source) as c:
-                        self.assertEqual(c.execute('SELECT protections,toggles FROM users WHERE user_id=101').fetchone(),('{"shield":3}','{"shield":false}'))
+                        prots,togs=c.execute('SELECT protections,toggles FROM users WHERE user_id=101').fetchone()
+                        self.assertEqual(prots,'{"shield":3}')
+                        self.assertTrue(json.loads(togs)['shield'])
                         self.assertIsNone(c.execute("SELECT name FROM sqlite_master WHERE name='support'").fetchone())
         finally:
             b.DB,b.BOT_DB,b.TOKEN,b.ADMINS=old
