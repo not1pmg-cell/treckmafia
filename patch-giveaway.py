@@ -15,8 +15,32 @@ from pathlib import Path
 
 src, dst = map(Path, sys.argv[1:3])
 s = src.read_text(encoding='utf-8')
+ANN_OLD = """    await call.answer(f"🎉 Tabriklaymiz! Siz {g['per_user']} ta 💎 yutib oldingiz!", show_alert=True)
+    gw_schedule(call.bot, gid)
+"""
+ANN_NEW = """    await call.answer(f"🎉 Tabriklaymiz! Siz {g['per_user']} ta 💎 yutib oldingiz!", show_alert=True)
+    try:  # gw-announce
+        await call.bot.send_message(g["chat_id"], f"🎉 Kanalimiz a'zosi {format_user_link(uid, call.from_user.full_name)} {g['per_user']} ta 💎 yutib oldi!",
+                                    reply_to_message_id=g["message_id"], disable_notification=True)
+    except Exception as e:
+        logging.warning("giveaway announce: %s", e)
+    gw_schedule(call.bot, gid)
+"""
+
+
+def add_announce(text):
+    if '# gw-announce' in text:
+        return text
+    if text.count(ANN_OLD) != 1:
+        sys.exit('❌ giveaway claim handler not found. Nothing was changed.')
+    return text.replace(ANN_OLD, ANN_NEW)
+
+
 if 'giveaway_router' in s:
-    print('Already patched.')
+    s = add_announce(s)
+    ast.parse(s)
+    dst.write_text(s, encoding='utf-8')
+    print('✅ Giveaway: announcement message added')
     sys.exit(0)
 
 CODE = r'''
@@ -211,6 +235,7 @@ else:
 for name in ('aiosqlite', 'Router', 'InlineKeyboardButton', 'CallbackQuery', 'Command', 'datetime', 'OWNER_ID', 'add_tx', 'format_user_link', 'get_cfg', 'esc'):
     if name not in s.split(CODE)[0]:
         sys.exit(f'❌ {name} is missing in this mafia.py. Nothing was changed.')
+s = add_announce(s)
 ast.parse(s)
 dst.write_text(s, encoding='utf-8')
 print('✅ Giveaway added: /olmos 77')
