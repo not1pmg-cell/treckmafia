@@ -26,10 +26,19 @@ if 'def game_alive_block(' in s:
 
 
 def rep(old, new):
+    rep_any([(old, new)])
+
+
+def rep_any(options, optional=False):
+    """Apply the first (old, new) pair whose old text occurs exactly once."""
     global s
-    if s.count(old) != 1:
-        sys.exit(f'❌ Text not found (count={s.count(old)}):\n{old[:120]}\nNothing was changed.')
-    s = s.replace(old, new)
+    for old, new in options:
+        if s.count(old) == 1:
+            s = s.replace(old, new)
+            return
+    if optional:
+        return
+    sys.exit(f'❌ Text not found:\n{options[0][0][:120]}\nNothing was changed.')
 
 
 # 1. helpers
@@ -79,7 +88,7 @@ async def game_group_kb(bot: Bot, cid: int):
             g["group_link"] = link
     if not link:
         return None
-    return InlineKeyboardMarkup(inline_keyboard=[[btn("✅ Guruhga o'tish", url=link, style="primary")]])
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="✅ Guruhga o'tish", url=link)]])
 ''')
 
 # 2. join message with "Guruhga o'tish"
@@ -99,16 +108,19 @@ rep('''    for uid, rk in zip(pids, pool):
         try:
             await message.bot.send_message(uid, f"{pe('e_roles')} Sizning rolingiz: <b>{ROLES_DICT[rk][1]}</b>\\n\\n{ROLES_DICT[rk][4]}", reply_markup=grp_kb)''')
 
-# 4. night list
-rep('''        alive = [(u, p) for u, p in g["players"].items() if p["alive"]]
-        alive_lines = "\\n".join([f"{i}. {format_user_link(u, p['name'])}" for i, (u, p) in enumerate(alive, 1)])
-''', '''        alive = [(u, p) for u, p in g["players"].items() if p["alive"]]
-''')
-rep('''        await bot.send_message(cid, f"<b>Tirik o'yinchilar:</b>\\n\\n{alive_lines}\\n\\nTonggacha {pe('e_time')} <b>{cfg['night_sec']} sekund</b> qoldi", reply_markup=bot_kb)''',
-    '''        await bot.send_message(cid, game_alive_block(alive, f"🌙 Tun tugashiga {cfg['night_sec']} soniya qoldi."), reply_markup=bot_kb)''')
+# 4. night list (GitHub version uses cfg timers, the server version fixed 30 s)
+rep_any([
+    ('''        await bot.send_message(cid, f"<b>Tirik o'yinchilar:</b>\\n\\n{alive_lines}\\n\\nTonggacha {pe('e_time')} <b>{cfg['night_sec']} sekund</b> qoldi", reply_markup=bot_kb)''',
+     '''        await bot.send_message(cid, game_alive_block(alive, f"🌙 Tun tugashiga {cfg['night_sec']} soniya qoldi."), reply_markup=bot_kb)'''),
+    ('''        await bot.send_message(cid, f"<b>Tirik o'yinchilar:</b>\\n\\n{alive_lines}\\n\\nTonggacha {pe('e_time')} <b>30 sekund</b> qoldi", reply_markup=bot_kb)''',
+     '''        await bot.send_message(cid, game_alive_block(alive, "🌙 Tun tugashiga 30 soniya qoldi."), reply_markup=bot_kb)'''),
+])
 
 # 5. who killed whom
 rep('''        healed, kills = set(), set()''', '''        healed, kills = set(), {}''')
+rep_any([('''                if mode == "kill":
+                    kills.add(tid)''', '''                if mode == "kill":
+                    kills.setdefault(tid, "komissar")''')], optional=True)
 rep('''            elif rk in {"don", "qotil", "yollanma", "robingud"}:
                 kills.add(tid)''', '''            elif rk in {"don", "qotil", "yollanma", "robingud"}:
                 kills.setdefault(tid, rk)''')
@@ -166,9 +178,13 @@ rep('''        events = []
                                             "\\"Men o'yin paytida boshqa uxlamayma-a-a-a-a-a-an!\\" - deb qichqirganini eshitgan.")
 ''')
 
-# 6. day list before voting
-rep('''        await bot.send_message(cid, f"⚖️ <b>Ovoz berish vaqti! ({cfg['day_sec']} sekund)</b>", reply_markup=bot_kb)''',
-    '''        await bot.send_message(cid, game_alive_block(alive_now, f"⚖️ Ovoz berishga {cfg['day_sec']} soniya qoldi."), reply_markup=bot_kb)''')
+# 6. day list
+rep_any([
+    ('''        await bot.send_message(cid, f"⚖️ <b>Ovoz berish vaqti! ({cfg['day_sec']} sekund)</b>", reply_markup=bot_kb)''',
+     '''        await bot.send_message(cid, game_alive_block(alive_now, f"⚖️ Ovoz berishga {cfg['day_sec']} soniya qoldi."), reply_markup=bot_kb)'''),
+    ('''        await bot.send_message(cid, f"<b>Tirik o'yinchilar:</b>\\n\\n{alive_day_lines}\\n\\n{pe('e_day')} Kunduzgi munozara uchun <b>30 sekund</b> berildi.")''',
+     '''        await bot.send_message(cid, game_alive_block(alive_now, f"{pe('e_day')} Kunduzgi munozara uchun 30 soniya berildi."))'''),
+])
 
 ast.parse(s)
 dst.write_text(s, encoding='utf-8')
