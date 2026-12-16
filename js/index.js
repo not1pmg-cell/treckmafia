@@ -244,7 +244,6 @@
         });
         const data = await res.json().catch(() => ({ ok: false, error: "bad_response" }));
         if (!res.ok || !data.ok) {
-            if (res.status === 501) { toast("Bu bo‘lim hali serverga ulanmagan.", "error"); }
             throw new Error(data.error || "request_failed");
         }
         return data;
@@ -252,6 +251,19 @@
 
     function fmt(n) {
         return (n || 0).toLocaleString("en-US");
+    }
+
+    // Telegram Stars to'lovi "paid" bo'lgach server to'lovni Telegram'dan tekshirib, balansga yozadi.
+    async function confirmInvoice(res) {
+        if (!res || !res.invoice_id) return null;
+        try {
+            const r = await api("/treck-webapp/api/invoice_confirm", { invoice_id: res.invoice_id });
+            if (r.profile && typeof profileCache !== "undefined" && profileCache && profileCache.profile) {
+                Object.assign(profileCache.profile, r.profile);
+                try { renderUser(profileCache); } catch (e) {}
+            }
+            return r;
+        } catch (e) { return null; }
     }
 
     const FALLBACK_CHAT_BG = "radial-gradient(circle at 50% 30%, rgba(34,197,94,.14), transparent 60%), linear-gradient(180deg, #14120f, #0d0a08)";
@@ -1104,7 +1116,7 @@
         document.getElementById("sidebar-user-username").textContent = u.username ? "@" + u.username : "";
 
         if (u.user_id) {
-            const avatarFallback = "https://img.icons8.com/clouds/100/username.png";
+            const avatarFallback = "/treck-webapp/images/default-avatar.svg";
             const proxyUrl = `/treck-webapp/avatar/${u.user_id}`;
             [document.getElementById("user-avatar"), document.getElementById("sidebar-user-avatar")].forEach((img) => {
                 if (!img) return;
@@ -4199,10 +4211,11 @@
         btn.textContent = "...";
         try {
             const res = await api("/treck-webapp/api/vip_invoice", { days });
-            tg.openInvoice(res.link, (status) => {
+            tg.openInvoice(res.link, async (status) => {
                 btn.disabled = false;
                 btn.textContent = oldText;
                 if (status === "paid") {
+                    await confirmInvoice(res);
                     profileCache.vip = { active: true, days_left: days };
                     renderSubs(profileCache);
                     toast(t("toast_vip_activated"), "success");
@@ -5579,9 +5592,10 @@
         btn.disabled = true;
         try {
             const res = await api("/treck-webapp/api/geroy_invoice");
-            tg.openInvoice(res.link, (status) => {
+            tg.openInvoice(res.link, async (status) => {
                 btn.disabled = false;
                 if (status === "paid") {
+                    await confirmInvoice(res);
                     toast(t("toast_geroy_bought"), "success");
                     loadGeroy();
                 }
@@ -6386,7 +6400,7 @@
         const s = gxState || {};
         if (badge) badge.textContent = `💞 ${fmt(s.available || 0)} ${t("galaxy_free", "bo'sh yulduz")}`;
         let msg = "", enabled = true;
-        if (!s.gender) { msg = t("galaxy_no_gender", "Avval jinsingizni tanlang"); enabled = false; }
+        if (!s.gender) { msg = t("galaxy_no_gender", "Avval jinsingizni tanlang"); enabled = true; }
         else if (s.has_para) { msg = t("galaxy_have_para", "Sizda allaqachon para bor 💞"); enabled = false; }
         else if (s.pending_minutes > 0) { msg = `${t("galaxy_pending", "So'rov yuborilgan · javob kutilmoqda")} · ${s.pending_minutes} ${t("galaxy_min", "daq")}`; enabled = false; }
         else if ((s.available || 0) <= 0) { msg = t("galaxy_no_free", "Hozircha faol bo'sh odam yo'q"); enabled = false; }
@@ -6493,10 +6507,39 @@
         }
     }
 
+    // Jins tanlash oynasi (Galaktika va Taqdir uchun kerak)
+    function askGender(after) {
+        const old = document.getElementById("gx-gender"); if (old) old.remove();
+        const ov = document.createElement("div");
+        ov.id = "gx-gender"; ov.className = "gx-pop";
+        ov.innerHTML = `<div class="gx-pop-card me">
+                <div class="gx-pop-names">${escapeHtml(t("galaxy_choose_gender", "Jinsingizni tanlang"))}</div>
+                <div class="gx-reveal-acts">
+                    <button class="gx-reveal-send" type="button" data-g="m">${escapeHtml(t("galaxy_male", "👨 Yigit"))}</button>
+                    <button class="gx-reveal-send" type="button" data-g="f">${escapeHtml(t("galaxy_female", "👩 Qiz"))}</button>
+                </div>
+                <button class="gx-pop-close" type="button">${escapeHtml(t("para_mk_close", "Yopish"))}</button>
+            </div>`;
+        const close = () => { ov.classList.remove("show"); setTimeout(() => ov.remove(), 200); };
+        ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+        ov.querySelector(".gx-pop-close").addEventListener("click", close);
+        ov.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", async () => {
+            try {
+                await api("/treck-webapp/api/set_gender", { gender: b.dataset.g });
+                if (profileCache) profileCache.gender = b.dataset.g;
+                close(); hapticResult("success");
+                if (after) after();
+            } catch (e) { toast(t("toast_generic_error"), "error"); }
+        }));
+        document.body.appendChild(ov);
+        requestAnimationFrame(() => ov.classList.add("show"));
+    }
+    window.treckAskGender = askGender;
+
     async function galaxyRandom() {
         if (gxBusy) return;
         const s = gxState || {};
-        if (!s.gender) { toast(t("galaxy_no_gender", "Avval jinsingizni tanlang (/para)"), "error"); return; }
+        if (!s.gender) { askGender(() => { gxLoaded = false; gxRefreshState(); }); return; }
         if (s.has_para) { toast(t("galaxy_have_para", "Sizda allaqachon para bor"), "error"); return; }
         gxBusy = true;
         const btn = document.getElementById("galaxy-random");
@@ -7101,7 +7144,7 @@
     let gamesBusy = false;
 
     const gamesFmt = (n) => (n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
-    const gamesIco = () => (gamesCurrency === "diamond" ? "💎" : "💵");
+    const gamesIco = () => "🎟";
 
     const GAMES_LIST = ["roulette", "duel", "guess", "chest", "coin", "dice", "wheel", "mines", "pvp", "pvpmatch"];
 
@@ -7334,8 +7377,9 @@
     function renderGames() {
         if (!gamesState) return;
         const b = gamesState.balance || {};
-        document.getElementById("games-bal-dollar").textContent = gamesFmt(b.dollar);
-        document.getElementById("games-bal-diamond").textContent = gamesFmt(b.diamond);
+        document.getElementById("games-bal-dollar").textContent = gamesFmt(b.chips != null ? b.chips : b.dollar);
+        const bonusEl = document.getElementById("games-bal-diamond");
+        if (bonusEl) bonusEl.textContent = gamesState.chests_left != null ? gamesState.chests_left : "—";
 
         const g = gamesState.guess || {};
         const multEl = document.getElementById("games-guess-mult");
@@ -7396,7 +7440,7 @@
             lastBox.style.display = "";
             lastBox.innerHTML = "🏆 " + t("games_last_winner")
                 .replace("{name}", escapeHtml(last.winner))
-                .replace("{amount}", gamesFmt(last.payout) + (last.currency === "diamond" ? " 💎" : " 💵"));
+                .replace("{amount}", gamesFmt(last.payout) + " 🎟");
         } else {
             lastBox.style.display = "none";
         }
@@ -7452,7 +7496,7 @@
                 <div class="ico">${chestSvg(c.key)}</div>
                 <div class="nm">${t("games_chest_" + c.key)}</div>
                 <div class="ct">${t("games_chest_count").replace("{n}", c.count)}</div>
-                <div class="pr">${gamesFmt(c.price)} ${c.currency === "diamond" ? "💎" : "💵"}</div>
+                <div class="pr">${gamesFmt(c.price)} 🎟</div>
                 <div class="lt">${c.loot.join(" ")}</div>
             </div>
         `).join("");
@@ -7498,7 +7542,7 @@
             box.innerHTML = `<div class="games-empty">${t("games_no_duels")}</div>`;
             return;
         }
-        const ico = gamesCurrency === "diamond" ? "💎" : "💵";
+        const ico = "🎟";
         box.innerHTML = duels.map((d) => `
             <div class="games-row ${d.is_yours ? "you" : ""}">
                 <div>
@@ -7589,7 +7633,7 @@
             sfx("flip"); haptic("heavy");
             setTimeout(async () => {
                 coin.classList.remove("flipping");
-                const ico = res.currency === "diamond" ? "💎" : "💵";
+                const ico = "🎟";
                 document.getElementById("games-coin-face").textContent = res.you_won ? "🏆" : "💀";
                 hint.className = "games-hint " + (res.you_won ? "win" : "err");
                 hint.textContent = res.you_won
@@ -7634,7 +7678,7 @@
                     if (n === res.result) c.classList.add("hit");
                     else if (n === guessChoice) c.classList.add("miss");
                 });
-                const ico = res.currency === "diamond" ? "💎" : "💵";
+                const ico = "🎟";
                 box.style.display = "";
                 box.className = "games-result " + (res.won ? "win" : "lose");
                 box.textContent = res.won
@@ -9319,9 +9363,10 @@
     const EXCHANGE_BUY_RATE = 1300;
 
     function renderExchange() {
+        const rates = (typeof profileCache !== "undefined" && profileCache && profileCache.exchange_rates) || {};
         const dirs = [
-            { box: "exchange-sell-container", url: "sell_diamond_for_dollar", rate: EXCHANGE_SELL_RATE, packs: [1, 5, 10, 20], sell: true },
-            { box: "exchange-buy-container", url: "buy_diamond_with_dollar", rate: EXCHANGE_BUY_RATE, packs: [1, 5, 10, 30], sell: false },
+            { box: "exchange-sell-container", url: "sell_diamond_for_dollar", rate: rates.sell || EXCHANGE_SELL_RATE, packs: [1, 5, 10, 20], sell: true },
+            { box: "exchange-buy-container", url: "buy_diamond_with_dollar", rate: rates.buy || EXCHANGE_BUY_RATE, packs: [1, 5, 10, 30], sell: false },
         ];
         dirs.forEach((d) => {
             const box = document.getElementById(d.box);
@@ -9421,10 +9466,11 @@
         btn.textContent = "...";
         try {
             const res = await api("/treck-webapp/api/currency_invoice", { kind, count });
-            tg.openInvoice(res.link, (status) => {
+            tg.openInvoice(res.link, async (status) => {
                 btn.disabled = false;
                 btn.textContent = oldText;
                 if (status === "paid") {
+                    await confirmInvoice(res);
                     toast(t("toast_purchase_success"), "success");
                 }
             });
@@ -9512,9 +9558,9 @@
             starBtn.disabled = true;
             try {
                 const res = await api("/treck-webapp/api/gift_vip_invoice", Object.assign({ days: giftDays }, targetBody));
-                tg.openInvoice(res.link, (status) => {
+                tg.openInvoice(res.link, async (status) => {
                     starBtn.disabled = false;
-                    if (status === "paid") toast(t("toast_vip_gifted"), "success");
+                    if (status === "paid") { await confirmInvoice(res); toast(t("toast_vip_gifted"), "success"); }
                 });
             } catch (e) {
                 const errMap = { target_not_found: t("toast_user_not_found"), already_vip: t("toast_friend_already_vip"), self_transfer: t("toast_self_gift"), no_para: t("toast_no_para") };
@@ -10191,7 +10237,7 @@
     };
     const PVP_NAMES = { chess: "Shaxmat", checkers: "Shashka", connect4: "To'rt qator", ttt: "X-O" };
     const PVP_TC = { chess: [300, 0], checkers: [180, 0], connect4: [60, 0], ttt: [60, 0] }; // har yurishga, soniya
-    const PVP_CHIPS = { dollar: [1000, 5000, 20000, 100000], diamond: [5, 10, 25, 100] };
+    const PVP_CHIPS = { dollar: [100, 500, 1000, 5000], diamond: [100, 500, 1000, 5000] };
     const PVP_GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
     const PVP_VS = "︎"; // iOS'da ♟ emoji bo'lib ketmasin — matn ko'rinishi
     const PVP_FILES = "abcdefgh";
@@ -10208,7 +10254,7 @@
 
     const pvpTr = (k) => (UI && UI[k]) || null;
     const pvpName = (g) => t("pvp_game_" + g + "_short", PVP_NAMES[g] || g);
-    const pvpMoney = (n, cur) => gamesFmt(n) + " " + (cur === "diamond" ? "💎" : "💵");
+    const pvpMoney = (n, cur) => gamesFmt(n) + " 🎟";
     const pvpEsc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
         (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pvpErrText = (code) => pvpTr("pvp_err_" + code) || pvpTr("games_err_" + code)
@@ -10982,7 +11028,12 @@
     function pmRenderGirls(box, r) {
         const rows = r.listings || [];
         const gate = pmGateMsg(r);
-        if (gate) { box.innerHTML = `<div class="pm-empty">${pmEsc(gate)}</div>`; return; }
+        if (gate) {
+            box.innerHTML = `<div class="pm-empty">${pmEsc(gate)}<br><br><button class="pm-create-btn" id="pm-gender-btn2">${pmEsc(t("galaxy_choose_gender", "Jinsingizni tanlang"))}</button></div>`;
+            const gb = document.getElementById("pm-gender-btn2");
+            if (gb) gb.addEventListener("click", () => askGender(() => pmLoad()));
+            return;
+        }
         if (!rows.length) { box.innerHTML = `<div class="pm-empty">💔 ${pmEsc(t("para_mk_empty", "Hozircha hech kim yo'q"))}</div>`; return; }
         box.innerHTML = rows.map((l) => `
             <div class="pm-card">
@@ -11072,10 +11123,12 @@
             if (s.bond) html = pmBondHtml(s);
             else if (s.gender === "f") html = pmGirlMineHtml(s);
             else if (s.gender === "m") html = pmBoyMineHtml(s);
-            else html = `<div class="pm-empty">${pmEsc(t("para_mk_no_gender", "Avval jinsingizni tanlang (/para)"))}</div>`;
+            else html = `<div class="pm-empty">${pmEsc(t("para_mk_no_gender", "Avval jinsingizni tanlang"))}<br><br><button class="pm-create-btn" id="pm-gender-btn">${pmEsc(t("galaxy_choose_gender", "Jinsingizni tanlang"))}</button></div>`;
             box.innerHTML = html;
             pmBindAva(box);
             pmWireMine(s);
+            const gb = document.getElementById("pm-gender-btn");
+            if (gb) gb.addEventListener("click", () => askGender(() => pmLoad()));
             if (profileCache && profileCache.is_admin) pmLoadAdmin(box);
         } catch (e) {
             box.innerHTML = `<div class="pm-empty">${pmEsc(pmErr((e && e.message) || "generic"))}</div>`;
@@ -11244,6 +11297,10 @@
             </div>`;
         }
         html += pmOutgoingHtml(s.outgoing || []);
+        if ((s.incoming || []).length) {
+            html += `<div class="pm-req-title">${pmEsc(t("para_mk_incoming_title", "Sizga takliflar"))}</div>`;
+            html += pmIncomingHtml(s.incoming);
+        }
         return html;
     }
 
@@ -11593,10 +11650,5 @@
         if (document.visibilityState === "visible") checkAppVersion();
     });
 
-    const coreNotice = document.createElement("div");
-    coreNotice.setAttribute("role", "status");
-    coreNotice.style.cssText = "padding:8px 12px;background:#28193b;color:#eee;text-align:center;font-size:12px;";
-    coreNotice.textContent = "TRECK MAFIYA — profil va yordam ulangan. O‘yin, to‘lov va boshqa bo‘limlar hali mavjud emas.";
-    document.body.prepend(coreNotice);
     boot();
 })();

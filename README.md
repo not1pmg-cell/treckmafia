@@ -3,13 +3,25 @@
 Independent Telegram Mini App based on the supplied Sherif 2 frontend. Riki is unchanged.
 
 ## Implemented
-- Python / FastAPI HTTP API under `/treck-webapp/api/`; SQLite schema and automatic initialization (WAL).
-- Telegram WebApp initData HMAC authentication, timestamp validation, server-side admin allowlist.
-- Persistent Telegram user profiles and activity counts; private text support messages, admin replies, unread counts and deletion.
-- Frontend assets hosted at `/treck-webapp/`, default avatar, health check, version endpoint, extracted Uzbek HTML labels (not a complete translation dictionary).
+- FastAPI backend under `/treck-webapp/api/` (routes in `backend/features_*.py`). Telegram initData HMAC auth, admin = `ADMIN_IDS` + bot `admins` table, support operators, tournament managers.
+- Balances, protections, VIP, hero and partner are read from **and written to** the live bot DB (`MAFIA_DB_PATH`) in short `BEGIN IMMEDIATE` transactions, so the bot and the Mini App show the same numbers. Everything else lives in the separate web DB (`TRECK_DB`).
+- Profile, shop (bot's `shop_item_price`), protections on/off, daily reward, olmos⇄dollar exchange (bot's `rate_o2d`/`rate_d2o`), transfers, VIP (olmos or Stars), history, leaderboards, global stats, achievements, stats card.
+- Galaxy / Taqdir / Bashorat (para market, random para, fate), Two hearts, Diamond city, global chat, support chat.
+- Games: coin, dice, wheel, mines, guess, chests, roulette, duels and 1v1 chess / checkers / connect four / X-O. They use free 🎟 chips (5 000 start, +1 000 a day) that cannot be bought or exchanged.
+- Hero: buy, upgrades, rename, photo, market, auctions (with anti-sniping).
+- NFT market: real Telegram gifts and Telegram Premium bought with olmos; the bot pays them from its Stars balance (`sendGift`, `giftPremiumSubscription`). Admin sets prices in the Admin → NFT tab. Collectible resale/auctions stay empty (bots cannot hold them).
+- Telegram Stars invoices (olmos, dollars, VIP, hero) are verified with `getStarTransactions` before crediting.
+- Tournaments, holidays, birthday ads, groups (premium from group balance), full admin panel and analytics.
 
-## Not implemented
-This is a core integration, not a complete replacement for the original Sherif server. Mafia game engine, groups, tournaments, economy, rankings, payments, VIP, NFT market, public chat, image upload, full translations and Telegram bot update handling are not implemented. Some read-only endpoints return empty states where no data exists. Unimplemented operations return HTTP 501, and the UI still contains original menus. No payments can be processed. Full browser/Telegram testing and security review remain necessary before public release.
+## Limits
+- Group weapon/extra toggles are stored in the web DB; the current `mafia.py` does not read them yet.
+- Invite links (`?startapp=pvp_…`) need the Mini App set as the bot's Main Mini App in BotFather.
+
+## Update an existing VPS installation
+```bash
+cd ~/treckmafia && git pull && sudo bash update-vps.sh
+```
+The script backs up both databases, copies the new code, installs packages, lets the service write to the bot DB folder and restarts it (with automatic rollback if it does not start).
 
 ## Run on Ubuntu
 ```bash
